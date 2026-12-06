@@ -1,0 +1,5 @@
+events:
+  - kind: scan
+    trap: rtsp-h264dvr
+    client: "??????????"
+passwords_stored: false

@@ -1,0 +1,25 @@
+menu "Moonstone Wi-Fi"
+
+    config MOONSTONE_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+        help
+            SSID of the 2.4 GHz network to join (max 32 bytes).
+            Stored only in the generated sdkconfig, which is gitignored.
+
+    config MOONSTONE_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        help
+            WPA2/WPA3 passphrase (8..63 characters). Leave empty only for an
+            open network. Stored only in the generated sdkconfig (gitignored).
+
+    config MOONSTONE_WIFI_BACKOFF_MAX_MS
+        int "Maximum reconnect back-off (ms)"
+        range 1000 300000
+        default 30000
+        help
+            After a disconnect the station retries after 1 s, doubling each
+            failed attempt up to this ceiling.
+
+endmenu

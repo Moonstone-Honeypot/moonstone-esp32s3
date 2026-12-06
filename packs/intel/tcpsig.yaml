@@ -1,0 +1,24 @@
+# Passive TCP SYN fingerprints: what a host's own SYN to a decoy port says
+# about its OS (components/hostid/tcpfp.h). First match wins; informational
+# only: never affects detection, severity or alarms (rule 9 spirit: data
+# explains, it doesn't decide).
+#
+# Fields: ittl (initial TTL guess: 32/64/128/255; omit = any), layout (TCP
+# option order: M mss, N nop, W wscale, S sack-ok, T timestamps, E end;
+# "" = no options; omit = any), win (list of exact windows; omit = any),
+# os (ident.h OS class the label implies; omit = none: raw scanners).
+# Keep rules to well-known, stable traits. Add more from real captures.
+# At most 32 rules.
+schema: moonstone/tcpsig/v2
+rules:
+  # Raw-packet scanners (craft their own SYNs; the TTL is theirs to choose)
+  - { label: "nmap SYN scan (raw packets)", layout: "M", win: [1024, 2048, 3072, 4096] }
+  - { label: "raw SYN scanner (masscan-like)", layout: "", win: [1024] }
+  # Operating systems' own stacks (normal connect(): nmap -sT, ssh, browsers, bots)
+  - { label: "Windows 10/11",              os: windows, ittl: 128, layout: "M,N,W,N,N,S" }
+  - { label: "Linux / Android",            os: android_or_linux, ittl: 64,  layout: "M,S,T,N,W" }
+  - { label: "macOS / iOS",                os: ios_or_macos, ittl: 64,  layout: "M,N,W,N,N,T,S,E" }
+  # Fallbacks on the initial TTL alone
+  - { label: "Windows-like (TTL 128)",     os: windows, ittl: 128 }
+  - { label: "Unix-like (TTL 64)",         os: unix_like, ittl: 64 }
+  - { label: "network/embedded (TTL 255)", os: embedded, ittl: 255 }

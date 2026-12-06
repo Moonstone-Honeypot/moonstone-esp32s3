@@ -1,0 +1,202 @@
+# Text hints for scan-back classification (D-24). Each hint matches text the
+# suspect sent about itself (attacker-controlled) and, on a match, suggests
+# Moonstone's OWN class / OS / vendor. The device text is only matched, never
+# stored by this table; what is shown comes from `vendor`, `class`, `os` here
+# (rule 8).
+#
+#   source    where the text comes from:
+#             mdns_service  service type from unicast mDNS ("_googlecast._tcp")
+#             model         model string (mDNS TXT, UPnP modelName, device API)
+#             device_type   UPnP deviceType, device API type field
+#             os_text       device API OS field
+#             name          friendly name, NetBIOS name, mDNS host name, PTR name
+#             manufacturer  UPnP manufacturer, device API vendor field
+#             banner        first line of an SSH / FTP / Telnet banner
+#             http_server   HTTP Server header
+#             http_title    HTML <title>
+#             ssdp_server   SSDP SERVER header
+#   match     prefix (default) | contains | exact; case-insensitive
+#   pattern   1..40 printable chars
+#   class / os / strength (low | medium | high) / vendor: what it suggests
+#
+# First match per source and text wins: put specific patterns first.
+# At most 192 hints.
+schema: moonstone/hints/v1
+hints:
+  # ---- mDNS service types ---------------------------------------------------
+  - { source: mdns_service, match: exact, pattern: "_apple-mobdev2._tcp", class: phone_tablet, os: ios, strength: medium, vendor: Apple }
+  - { source: mdns_service, match: exact, pattern: "_companion-link._tcp", os: ios_or_macos, strength: medium, vendor: Apple }
+  - { source: mdns_service, match: exact, pattern: "_rdlink._tcp", os: ios, strength: low, vendor: Apple }
+  - { source: mdns_service, match: exact, pattern: "_googlecast._tcp", class: streamer, strength: low }
+  - { source: mdns_service, match: exact, pattern: "_androidtvremote2._tcp", class: streamer, os: android, strength: medium }
+  - { source: mdns_service, match: exact, pattern: "_amzn-wplay._tcp", class: streamer, strength: medium, vendor: Amazon }
+  - { source: mdns_service, match: exact, pattern: "_ipp._tcp", class: printer, strength: medium }
+  - { source: mdns_service, match: exact, pattern: "_ipps._tcp", class: printer, strength: medium }
+  - { source: mdns_service, match: exact, pattern: "_printer._tcp", class: printer, strength: medium }
+  - { source: mdns_service, match: exact, pattern: "_pdl-datastream._tcp", class: printer, strength: medium }
+  - { source: mdns_service, match: exact, pattern: "_uscan._tcp", class: printer, strength: medium }
+  - { source: mdns_service, match: exact, pattern: "_adisk._tcp", class: nas, strength: medium }
+  - { source: mdns_service, match: exact, pattern: "_afpovertcp._tcp", class: nas, strength: low }
+  - { source: mdns_service, match: exact, pattern: "_hap._tcp", class: iot, strength: medium }
+  - { source: mdns_service, match: exact, pattern: "_hue._tcp", class: iot, strength: medium, vendor: Signify (Hue) }
+  - { source: mdns_service, match: exact, pattern: "_sonos._tcp", class: iot, strength: medium, vendor: Sonos }
+  - { source: mdns_service, match: exact, pattern: "_esphomelib._tcp", class: iot, strength: medium, vendor: Espressif }
+  - { source: mdns_service, match: exact, pattern: "_matter._tcp", class: iot, strength: low }
+  - { source: mdns_service, match: exact, pattern: "_spotify-connect._tcp", class: iot, strength: low }
+  - { source: mdns_service, match: exact, pattern: "_workstation._tcp", class: computer, os: linux, strength: medium }
+  - { source: mdns_service, match: exact, pattern: "_rfb._tcp", class: computer, strength: low }
+  - { source: mdns_service, match: exact, pattern: "_sftp-ssh._tcp", class: computer, strength: low }
+  - { source: mdns_service, match: exact, pattern: "_smb._tcp", class: computer, strength: low }
+
+  # ---- model strings ---------------------------------------------------------
+  - { source: model, pattern: "iphone", class: phone_tablet, os: ios, strength: high, vendor: Apple }
+  - { source: model, pattern: "ipad", class: phone_tablet, os: ios, strength: high, vendor: Apple }
+  - { source: model, pattern: "ipod", class: phone_tablet, os: ios, strength: high, vendor: Apple }
+  - { source: model, pattern: "appletv", class: streamer, strength: high, vendor: Apple }
+  - { source: model, pattern: "audioaccessory", class: iot, strength: high, vendor: Apple }
+  - { source: model, pattern: "macbook", class: computer, os: macos, strength: high, vendor: Apple }
+  - { source: model, pattern: "macmini", class: computer, os: macos, strength: high, vendor: Apple }
+  - { source: model, pattern: "macpro", class: computer, os: macos, strength: high, vendor: Apple }
+  - { source: model, pattern: "imac", class: computer, os: macos, strength: high, vendor: Apple }
+  - { source: model, pattern: "mac1", class: computer, os: macos, strength: high, vendor: Apple }
+  - { source: model, match: contains, pattern: "chromecast", class: streamer, strength: high, vendor: Google }
+  - { source: model, match: contains, pattern: "google tv", class: streamer, os: android, strength: high, vendor: Google }
+  - { source: model, match: contains, pattern: "nest", class: iot, strength: medium, vendor: Google }
+  - { source: model, match: contains, pattern: "google home", class: iot, strength: high, vendor: Google }
+  - { source: model, match: contains, pattern: "pixel", class: phone_tablet, os: android, strength: high, vendor: Google }
+  - { source: model, pattern: "sm-", class: phone_tablet, os: android, strength: medium, vendor: Samsung }
+  - { source: model, match: contains, pattern: "galaxy", class: phone_tablet, os: android, strength: medium, vendor: Samsung }
+  - { source: model, match: contains, pattern: "fire tv", class: streamer, os: android, strength: high, vendor: Amazon }
+  - { source: model, match: contains, pattern: "roku tv", class: tv, strength: high, vendor: Roku }
+  - { source: model, match: contains, pattern: "roku", class: streamer, strength: high, vendor: Roku }
+  - { source: model, match: contains, pattern: "playstation", class: console, strength: high, vendor: Sony }
+  - { source: model, match: contains, pattern: "xbox", class: console, strength: high, vendor: Microsoft }
+  - { source: model, match: contains, pattern: "nintendo", class: console, strength: high, vendor: Nintendo }
+  - { source: model, match: contains, pattern: "bravia", class: tv, strength: high, vendor: Sony }
+  - { source: model, match: contains, pattern: "laserjet", class: printer, strength: high, vendor: HP }
+  - { source: model, match: contains, pattern: "officejet", class: printer, strength: high, vendor: HP }
+  - { source: model, match: contains, pattern: "deskjet", class: printer, strength: high, vendor: HP }
+  - { source: model, match: contains, pattern: "printer", class: printer, strength: medium }
+  - { source: model, match: contains, pattern: "diskstation", class: nas, strength: high, vendor: Synology }
+  - { source: model, match: contains, pattern: "sonos", class: iot, strength: high, vendor: Sonos }
+
+  # ---- UPnP / API device types ----------------------------------------------
+  - { source: device_type, match: contains, pattern: "smarttv", class: tv, strength: high }
+  - { source: device_type, match: contains, pattern: "smart tv", class: tv, strength: high }
+  - { source: device_type, match: contains, pattern: "zoneplayer", class: iot, strength: high, vendor: Sonos }
+  - { source: device_type, match: contains, pattern: "internetgatewaydevice", class: router, strength: medium }
+  - { source: device_type, match: contains, pattern: "wfadevice", class: router, strength: low }
+  - { source: device_type, match: contains, pattern: "printer", class: printer, strength: medium }
+  - { source: device_type, match: contains, pattern: "digitalsecuritycamera", class: camera, strength: high }
+  - { source: device_type, match: contains, pattern: "mediaserver", class: nas, strength: low }
+  - { source: device_type, match: contains, pattern: "dial-multiscreen-org", class: tv, strength: low }
+  - { source: device_type, match: contains, pattern: "mediarenderer", class: tv, strength: low }
+
+  # ---- OS fields from device APIs --------------------------------------------
+  - { source: os_text, match: contains, pattern: "tizen", os: tizen, strength: high, vendor: Samsung }
+  - { source: os_text, match: contains, pattern: "webos", class: tv, os: webos, strength: high, vendor: LG }
+  - { source: os_text, match: contains, pattern: "android", os: android, strength: high }
+  - { source: os_text, match: contains, pattern: "windows", os: windows, strength: high }
+  - { source: os_text, match: contains, pattern: "linux", os: linux, strength: medium }
+
+  # ---- names (friendly, NetBIOS, mDNS host, PTR) -----------------------------
+  - { source: name, pattern: "desktop-", class: computer, os: windows, strength: medium }
+  - { source: name, pattern: "laptop-", class: computer, os: windows, strength: medium }
+  - { source: name, match: contains, pattern: "iphone", class: phone_tablet, os: ios, strength: medium, vendor: Apple }
+  - { source: name, match: contains, pattern: "ipad", class: phone_tablet, os: ios, strength: medium, vendor: Apple }
+  - { source: name, match: contains, pattern: "macbook", class: computer, os: macos, strength: medium, vendor: Apple }
+  - { source: name, match: contains, pattern: "imac", class: computer, os: macos, strength: medium, vendor: Apple }
+  - { source: name, match: contains, pattern: "galaxy", class: phone_tablet, os: android, strength: medium, vendor: Samsung }
+  - { source: name, match: contains, pattern: "pixel", class: phone_tablet, os: android, strength: medium, vendor: Google }
+  - { source: name, pattern: "android-", class: phone_tablet, os: android, strength: low }
+  - { source: name, match: contains, pattern: "chromecast", class: streamer, strength: medium, vendor: Google }
+  - { source: name, match: contains, pattern: "roku", class: streamer, strength: medium, vendor: Roku }
+  - { source: name, pattern: "ps5", class: console, strength: medium, vendor: Sony }
+  - { source: name, pattern: "ps4", class: console, strength: medium, vendor: Sony }
+  - { source: name, match: contains, pattern: "playstation", class: console, strength: medium, vendor: Sony }
+  - { source: name, match: contains, pattern: "xbox", class: console, strength: medium, vendor: Microsoft }
+  - { source: name, match: contains, pattern: "[tv]", class: tv, strength: medium }
+  - { source: name, match: contains, pattern: "printer", class: printer, strength: medium }
+  - { source: name, match: contains, pattern: "diskstation", class: nas, strength: medium, vendor: Synology }
+  - { source: name, match: contains, pattern: "raspberrypi", class: computer, os: linux, strength: medium, vendor: Raspberry Pi }
+
+  # ---- manufacturer strings -> our vendor name --------------------------------
+  - { source: manufacturer, match: contains, pattern: "samsung", vendor: Samsung }
+  - { source: manufacturer, match: contains, pattern: "lg electronics", vendor: LG }
+  - { source: manufacturer, match: contains, pattern: "sony", vendor: Sony }
+  - { source: manufacturer, match: contains, pattern: "google", vendor: Google }
+  - { source: manufacturer, match: contains, pattern: "roku", vendor: Roku }
+  - { source: manufacturer, match: contains, pattern: "amazon", vendor: Amazon }
+  - { source: manufacturer, match: contains, pattern: "sonos", vendor: Sonos }
+  - { source: manufacturer, match: contains, pattern: "apple", vendor: Apple }
+  - { source: manufacturer, match: contains, pattern: "microsoft", vendor: Microsoft }
+  - { source: manufacturer, match: contains, pattern: "signify", vendor: Signify (Hue) }
+  - { source: manufacturer, match: contains, pattern: "philips", vendor: Philips }
+  - { source: manufacturer, match: contains, pattern: "synology", vendor: Synology }
+  - { source: manufacturer, match: contains, pattern: "qnap", vendor: QNAP }
+  - { source: manufacturer, match: contains, pattern: "hewlett", vendor: HP }
+  - { source: manufacturer, match: contains, pattern: "epson", vendor: Epson }
+  - { source: manufacturer, match: contains, pattern: "brother", vendor: Brother }
+  - { source: manufacturer, match: contains, pattern: "canon", vendor: Canon }
+  - { source: manufacturer, match: contains, pattern: "vizio", vendor: Vizio }
+  - { source: manufacturer, match: contains, pattern: "hisense", vendor: Hisense }
+  - { source: manufacturer, match: contains, pattern: "tcl", vendor: TCL }
+
+  # ---- banners (SSH / FTP / Telnet first line) --------------------------------
+  - { source: banner, match: contains, pattern: "openssh_for_windows", class: computer, os: windows, strength: high }
+  - { source: banner, match: contains, pattern: "raspbian", class: computer, os: linux, strength: medium }
+  - { source: banner, match: contains, pattern: "ubuntu", os: linux, strength: medium }
+  - { source: banner, match: contains, pattern: "debian", os: linux, strength: medium }
+  - { source: banner, match: contains, pattern: "freebsd", os: unix_like, strength: medium }
+  - { source: banner, match: contains, pattern: "dropbear", os: embedded, strength: medium }
+  - { source: banner, match: contains, pattern: "busybox", os: embedded, strength: medium }
+  - { source: banner, match: contains, pattern: "microsoft ftp", os: windows, strength: medium }
+  - { source: banner, match: contains, pattern: "openssh", os: unix_like, strength: low }
+
+  # ---- HTTP Server headers ------------------------------------------------------
+  - { source: http_server, match: contains, pattern: "microsoft-iis", class: computer, os: windows, strength: high }
+  - { source: http_server, match: contains, pattern: "microsoft-httpapi", os: windows, strength: medium }
+  - { source: http_server, match: contains, pattern: "hikvision", class: camera, strength: high, vendor: Hikvision }
+  - { source: http_server, match: contains, pattern: "dnvrs-webs", class: camera, strength: high, vendor: Hikvision }
+  - { source: http_server, match: contains, pattern: "app-webs", class: camera, strength: medium }
+  - { source: http_server, match: contains, pattern: "uc-httpd", class: camera, strength: medium }
+  - { source: http_server, match: contains, pattern: "goahead", class: camera, os: embedded, strength: low }
+  - { source: http_server, pattern: "boa", class: camera, os: embedded, strength: low }
+  - { source: http_server, match: contains, pattern: "hp http server", class: printer, strength: high, vendor: HP }
+  - { source: http_server, match: contains, pattern: "epson", class: printer, strength: high, vendor: Epson }
+  - { source: http_server, match: contains, pattern: "rompager", class: router, os: embedded, strength: low }
+  - { source: http_server, match: contains, pattern: "mini_httpd", os: embedded, strength: low }
+  - { source: http_server, match: contains, pattern: "lighttpd", os: embedded, strength: low }
+
+  # ---- HTML titles -------------------------------------------------------------
+  - { source: http_title, match: contains, pattern: "synology", class: nas, strength: high, vendor: Synology }
+  - { source: http_title, match: contains, pattern: "qnap", class: nas, strength: high, vendor: QNAP }
+  - { source: http_title, match: contains, pattern: "truenas", class: nas, strength: high }
+  - { source: http_title, match: contains, pattern: "unraid", class: nas, strength: medium }
+  - { source: http_title, match: contains, pattern: "proxmox virtual environment", class: computer, os: linux, strength: high }
+  - { source: http_title, match: contains, pattern: "pfsense", class: router, strength: high }
+  - { source: http_title, match: contains, pattern: "opnsense", class: router, strength: high }
+  - { source: http_title, match: contains, pattern: "openwrt", class: router, os: linux, strength: high }
+  - { source: http_title, match: contains, pattern: "unifi", class: router, strength: medium, vendor: Ubiquiti }
+  - { source: http_title, match: contains, pattern: "home assistant", class: computer, os: linux, strength: medium }
+  - { source: http_title, match: contains, pattern: "pi-hole", class: computer, os: linux, strength: medium }
+  - { source: http_title, match: contains, pattern: "laserjet", class: printer, strength: high, vendor: HP }
+  - { source: http_title, match: contains, pattern: "officejet", class: printer, strength: high, vendor: HP }
+  - { source: http_title, match: contains, pattern: "printer", class: printer, strength: medium }
+  - { source: http_title, match: contains, pattern: "network camera", class: camera, strength: medium }
+  - { source: http_title, match: contains, pattern: "ip camera", class: camera, strength: medium }
+  - { source: http_title, match: contains, pattern: "router", class: router, strength: low }
+
+  # ---- SSDP SERVER headers -------------------------------------------------------
+  - { source: ssdp_server, match: contains, pattern: "tizen", class: tv, os: tizen, strength: medium, vendor: Samsung }
+  - { source: ssdp_server, match: contains, pattern: "webos", class: tv, os: webos, strength: medium, vendor: LG }
+  - { source: ssdp_server, match: contains, pattern: "roku", class: streamer, strength: high, vendor: Roku }
+  - { source: ssdp_server, match: contains, pattern: "sonos", class: iot, strength: medium, vendor: Sonos }
+  - { source: ssdp_server, match: contains, pattern: "ipbridge", class: iot, strength: medium, vendor: Signify (Hue) }
+  - { source: ssdp_server, match: contains, pattern: "playstation", class: console, strength: high, vendor: Sony }
+  - { source: ssdp_server, match: contains, pattern: "xbox", class: console, strength: high, vendor: Microsoft }
+  - { source: ssdp_server, match: contains, pattern: "synology", class: nas, strength: high, vendor: Synology }
+  - { source: ssdp_server, match: contains, pattern: "windows", class: computer, os: windows, strength: medium }
+  - { source: ssdp_server, match: contains, pattern: "android", os: android, strength: medium }
+  - { source: ssdp_server, match: contains, pattern: "miniupnpd", class: router, strength: low }
+  - { source: ssdp_server, match: contains, pattern: "linux", os: linux, strength: low }

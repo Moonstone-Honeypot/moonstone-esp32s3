@@ -1,0 +1,5 @@
+## SSH login trap: wolfSSH (GPLv3-or-later) on wolfSSL (GPLv3-or-later), both
+## compatible with Moonstone's GPL-3.0. Pinned minor versions; review on update.
+dependencies:
+  wolfssl/wolfssh: "~1.4.20"
+  wolfssl/wolfssl: "~5.8.2"

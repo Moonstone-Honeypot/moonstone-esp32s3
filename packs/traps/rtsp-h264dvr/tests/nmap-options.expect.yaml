@@ -1,0 +1,8 @@
+events:
+  - kind: scan
+    trap: rtsp-h264dvr
+    persona: android-tvbox
+    severity: low
+    connections: 1
+    client: "OPTIONS / RTSP/1.0"
+passwords_stored: false

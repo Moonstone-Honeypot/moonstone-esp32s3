@@ -1,0 +1,21 @@
+# Replay format: one step per line.
+#   > text   = attacker sends (\r\n appended unless the line ends with \)
+#   < text   = Moonstone must send something starting with this
+#   = ms     = wait
+< \xFF\xFD\x01
+< {hostname} login:
+> root
+< Password:
+> xc3511
+< \r\nLogin incorrect
+< {hostname} login:
+> admin
+< Password:
+> admin
+< \r\nLogin incorrect
+< {hostname} login:
+> root
+< Password:
+> vizxv
+< \r\nLogin incorrect
+# connection closed by Moonstone

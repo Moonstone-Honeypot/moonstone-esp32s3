@@ -1,0 +1,18 @@
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+secrets.h
+test/host/build/
+CLAUDE.local.md
+
+# voice: fetched by tools/fetch_voice.sh, never committed
+components/voice/third_party/
+components/voice/data/
+__pycache__/
+
+# local test leftovers (hydra wordlists and restore files, packet captures)
+test/hydra.restore
+test/*.txt
+*.pcap
+*.pcapng

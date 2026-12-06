@@ -1,0 +1,14 @@
+--- a/snt_nano.c
++++ b/snt_nano.c
+@@ -413,8 +413,9 @@
+     uint32_t scaled = within >> (30 - 8 - 16);   /* Q16 index, 8 integer bits */
+     int idx = (int)(scaled >> 16);
+     float frac = (float)(scaled & 0xFFFFu) * (1.0f / 65536.0f);
+-    if (idx >= SC_Q) { idx = SC_Q; frac = 0.0f; }
+-    float v = g_sin_q[idx] + (g_sin_q[idx + 1] - g_sin_q[idx]) * frac;
++    /* Moonstone: at a quadrant edge idx == SC_Q; don't read g_sin_q[SC_Q + 1]. */
++    float v = idx >= SC_Q ? g_sin_q[SC_Q]
++                          : g_sin_q[idx] + (g_sin_q[idx + 1] - g_sin_q[idx]) * frac;
+     return (quad & 2) ? -v : v;
+ }
+ 

@@ -1,0 +1,124 @@
+# Vendors Moonstone names from a MAC address (OUI). Data, not code (D-09).
+#
+# tools/ouigen.py matches each `match` regex (case-insensitive, Python re,
+# anchored at the start) against "Organization Name" in the IEEE MA-L
+# registry and writes every matching prefix to oui.generated.tsv. Rebuild:
+#   curl -o /tmp/oui.csv https://standards-oui.ieee.org/oui/oui.csv
+#   tools/ouigen.py --csv /tmp/oui.csv --packs packs
+#
+# `class` is Moonstone's own device class (ident.h), from this table, never
+# from anything the device says about itself (rule 8). Omit it when the
+# vendor makes many kinds of device (Apple, Samsung, Google, LG, Sony, HP,
+# module/chipset makers): the vendor is still named, the class stays unknown.
+# Classes: tv, streamer, console, phone_tablet, computer, vm, printer,
+# camera, nas, router, iot.
+#
+# `prefixes` (optional) lists MAC prefixes that are checked before the IEEE
+# table, e.g. hypervisors' own (some are locally administered, like QEMU's
+# 52:54:00, so the IEEE table never has them). An entry needs `match`,
+# `prefixes` or both.
+schema: moonstone/vendors/v2
+vendors:
+  # cameras / NVRs
+  - { name: Hikvision,       class: camera,     match: "Hangzhou Hikvision" }
+  - { name: Dahua,           class: camera,     match: "Zhejiang Dahua" }
+  - { name: Uniview,         class: camera,     match: "Zhejiang Uniview" }
+  - { name: Axis,            class: camera,     match: "Axis Communications" }
+  - { name: Reolink,         class: camera,     match: "Reolink" }
+  - { name: Wyze,            class: camera,     match: "Wyze Labs" }
+  - { name: Ring,            class: camera,     match: "Ring LLC" }
+  - { name: Arlo,            class: camera,     match: "Arlo Technolog" }
+  - { name: Hanwha,          class: camera,     match: "Hanwha (Techwin|Vision)" }
+  # TV / media
+  - { name: Roku,            class: streamer,   match: "Roku" }
+  - { name: Vizio,           class: tv,         match: "Vizio" }
+  - { name: TCL,             class: tv,         match: "TCL (King|Technoly|Electronics)" }
+  - { name: Hisense,         class: tv,         match: "Hisense" }
+  - { name: Sonos,           class: iot,        match: "Sonos(,| Inc| Co)" }
+  - { name: Amlogic,         class: streamer,   match: "Amlogic" }
+  - { name: Allwinner,       match: "Allwinner" }
+  # IoT modules and smart home
+  - { name: Espressif,       class: iot,        match: "Espressif" }
+  - { name: Tuya,            class: iot,        match: "(Hangzhou )?Tuya" }
+  - { name: Shelly,          class: iot,        match: "(Allterco|Shelly)" }
+  - { name: Raspberry Pi,    class: computer,   match: "Raspberry Pi" }
+  - { name: Signify (Hue),   class: iot,        match: "(Signify|Philips Lighting)" }
+  - { name: ecobee,          class: iot,        match: "ecobee" }
+  - { name: Nest,            class: iot,        match: "Nest Labs" }
+  - { name: iRobot,          class: iot,        match: "iRobot" }
+  - { name: Belkin,          class: iot,        match: "Belkin" }
+  - { name: Texas Instruments, match: "Texas Instruments" }
+  - { name: Silicon Labs,    match: "Silicon Laboratories" }
+  - { name: Nordic,          match: "Nordic Semiconductor" }
+  - { name: Murata,          match: "Murata Manufacturing" }
+  - { name: AzureWave,       match: "AzureWave" }
+  - { name: Realtek,         match: "Realtek" }
+  - { name: MediaTek,        match: "MediaTek" }
+  - { name: Broadcom,        match: "Broadcom" }
+  - { name: Qualcomm,        match: "Qualcomm" }
+  - { name: Microchip,       match: "Microchip Technology" }
+  # network gear
+  - { name: TP-Link,         class: router,     match: "TP-Link" }
+  - { name: Netgear,         class: router,     match: "Netgear" }
+  - { name: Ubiquiti,        class: router,     match: "Ubiquiti" }
+  - { name: Cisco,           class: router,     match: "Cisco Systems" }
+  - { name: Cisco Meraki,    class: router,     match: "Cisco Meraki" }
+  - { name: Juniper,         class: router,     match: "Juniper Networks" }
+  - { name: MikroTik,        class: router,     match: "Routerboard" }
+  - { name: D-Link,          class: router,     match: "D-Link" }
+  - { name: Zyxel,           class: router,     match: "Zyxel" }
+  - { name: eero,            class: router,     match: "eero" }
+  - { name: Arris,           class: router,     match: "Arris" }
+  - { name: Sagemcom,        class: router,     match: "Sagemcom" }
+  - { name: Technicolor,     class: router,     match: "Technicolor" }
+  - { name: Fortinet,        class: router,     match: "Fortinet" }
+  - { name: Palo Alto Networks, class: router,  match: "Palo Alto Networks" }
+  - { name: SonicWall,       class: router,     match: "SonicWall" }
+  - { name: ZTE,             class: router,     match: "zte corporation" }
+  # NAS
+  - { name: Synology,        class: nas,        match: "Synology" }
+  - { name: QNAP,            class: nas,        match: "QNAP" }
+  - { name: Western Digital, class: nas,        match: "Western Digital" }
+  - { name: Buffalo,         class: nas,        match: "Buffalo" }
+  # computers, phones, consoles
+  - { name: Apple,           match: "Apple, Inc" }
+  - { name: Samsung,         match: "Samsung Electronics" }
+  - { name: Google,          match: "Google" }
+  - { name: Amazon,          match: "Amazon Technologies" }
+  - { name: Xiaomi,          match: "(Xiaomi|Beijing Xiaomi)" }
+  - { name: Huawei,          match: "Huawei" }
+  - { name: OnePlus,         class: phone_tablet, match: "OnePlus" }
+  - { name: Oppo,            class: phone_tablet, match: "Guangdong Oppo" }
+  - { name: vivo,            class: phone_tablet, match: "vivo Mobile" }
+  - { name: Motorola,        class: phone_tablet, match: "Motorola Mobility" }
+  - { name: LG,              match: "LG Electronics" }
+  - { name: PlayStation,     class: console,    match: "Sony (Interactive|Computer Entertainment)" }
+  - { name: Sony,            match: "Sony (Corporation|Home|Video|Visual|Imaging)" }
+  - { name: Nintendo,        class: console,    match: "Nintendo" }
+  - { name: Microsoft,       match: "Microsoft" }
+  - { name: Intel,           class: computer,   match: "Intel Corporate" }
+  - { name: Dell,            class: computer,   match: "Dell" }
+  - { name: HP,              match: "(HP Inc|Hewlett Packard)" }
+  - { name: Lenovo,          class: computer,   match: "Lenovo" }
+  - { name: ASUS,            match: "ASUSTek" }
+  - { name: Acer,            class: computer,   match: "Acer" }
+  - { name: Hon Hai (Foxconn), match: "Hon Hai" }
+  - { name: Liteon,          match: "Liteon" }
+  # printers
+  - { name: Brother,         class: printer,    match: "Brother Industries" }
+  - { name: Canon,           class: printer,    match: "Canon" }
+  - { name: Epson,           class: printer,    match: "Seiko Epson" }
+  - { name: Xerox,           class: printer,    match: "Xerox" }
+  - { name: Kyocera,         class: printer,    match: "Kyocera" }
+  - { name: Lexmark,         class: printer,    match: "Lexmark" }
+  - { name: Ricoh,           class: printer,    match: "Ricoh" }
+  # virtual machines (an attacker's VM on a laptop)
+  - { name: VMware,          class: vm,         match: "VMware" }
+  - { name: VirtualBox,      class: vm,         match: "PCS Systemtechnik" }
+  - { name: Proxmox,         class: vm,         match: "Proxmox", prefixes: ["bc:24:11"] }
+  - { name: QEMU/KVM,        class: vm,         prefixes: ["52:54:00"] }
+  - { name: Hyper-V,         class: vm,         prefixes: ["00:15:5d"] }
+  - { name: Xen,             class: vm,         prefixes: ["00:16:3e"] }
+  - { name: Parallels,       class: vm,         match: "Parallels" }
+  # pentest / Wi-Fi adapters
+  - { name: Alfa Network,    match: "ALFA, INC" }

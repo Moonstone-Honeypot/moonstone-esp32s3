@@ -1,0 +1,48 @@
+menu "Moonstone voice"
+
+    config MOONSTONE_VOICE
+        bool "Spoken alarm announcements"
+        depends on MOONSTONE_ALARM_SPEAKER
+        default y
+        help
+            Each alarm plays one beep, then a spoken announcement (D-19):
+            sanoTTS e12nano (int8, 24 kHz) with a dictionary text-to-phoneme
+            converter, all on the chip. The sentences live in
+            packs/voice/announcements.yaml (fixed text plus allow-listed
+            variables, rule 8). A newer alarm cancels the one in progress.
+
+            Needs tools/fetch_voice.sh to be run first (the voice's code and
+            weights are fetched, not committed). Off: beep only.
+
+    config MOONSTONE_VOICE_PEAK
+        int "Voice level (peak sample, 1000-32767)"
+        depends on MOONSTONE_VOICE
+        range 1000 32767
+        default 28000
+        help
+            Each announcement is normalised so its loudest sample reaches this
+            level. Default 28000, with an 8 dB
+            boost below. (The beep's default level is 16000.)
+
+    config MOONSTONE_VOICE_BOOST_DB
+        int "Voice boost with soft limiting (dB, 0 = off)"
+        depends on MOONSTONE_VOICE
+        range 0 18
+        default 8
+        help
+            Extra gain on top of the normalisation, for a louder alarm. The
+            peaks are compressed by a soft limiter so they never exceed the
+            voice level above: quiet parts get louder, loud parts stay
+            capped. Above ~9 dB speech may start to sound pressed.
+
+    config MOONSTONE_VOICE_LIMIT_KNEE
+        int "Soft limiter knee (% of the voice level)"
+        depends on MOONSTONE_VOICE
+        range 30 95
+        default 70
+        help
+            Samples below this share of the voice level pass unchanged;
+            above it they are compressed smoothly towards the level. Only
+            matters when the boost is above 0.
+
+endmenu

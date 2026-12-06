@@ -1,0 +1,18 @@
+# A VLC-style client: OPTIONS, DESCRIBE (challenged), DESCRIBE with Digest.
+# The response is MD5 Digest for admin/admin with our replay nonce (all zeros).
+> OPTIONS rtsp://192.168.1.33:554/ RTSP/1.0
+> CSeq: 2
+> User-Agent: LibVLC/3.0.18
+>
+< RTSP/1.0 200 OK\r\nCSeq: 2\r\nServer: H264DVR 1.0\r\n
+> DESCRIBE rtsp://192.168.1.33:554/ RTSP/1.0
+> CSeq: 3
+> Accept: application/sdp
+>
+< RTSP/1.0 401 Unauthorized\r\nCSeq: 3\r\n
+< WWW-Authenticate: Digest realm="H264DVR", nonce="0000000000000000"
+> DESCRIBE rtsp://192.168.1.33:554/ RTSP/1.0
+> CSeq: 4
+> Authorization: Digest username="admin", realm="H264DVR", nonce="0000000000000000", uri="rtsp://192.168.1.33:554/", response="18db128f01a1e387d57049f0f019f8d1"
+>
+< RTSP/1.0 401 Unauthorized\r\nCSeq: 4\r\n

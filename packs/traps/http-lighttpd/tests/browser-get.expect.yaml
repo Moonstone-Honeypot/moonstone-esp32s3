@@ -1,0 +1,8 @@
+events:
+  - kind: scan
+    trap: http-lighttpd
+    persona: android-tvbox
+    severity: low
+    connections: 1
+    client: "GET / HTTP/1.1"
+passwords_stored: false

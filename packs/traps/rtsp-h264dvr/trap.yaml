@@ -1,0 +1,33 @@
+schema: moonstone/trap/v1
+id: rtsp-h264dvr
+version: 1
+name: Xiongmai-style NVR/DVR RTSP server (H264DVR)
+engine: rtsp                # firmware engine; see components/decoys/engine_rtsp
+service: rtsp
+transport: tcp
+default_ports: [554]
+
+limits:                     # all required; schema caps them
+  max_bytes: 4096           # several small requests on one connection
+  idle_timeout_ms: 15000
+  session_deadline_ms: 30000
+  max_attempts: 3           # credential tries per connection, then close
+
+prompts:
+  failure_delay_ms: [200, 600]
+
+rtsp:
+  server: "H264DVR 1.0"     # nmap service-probes ~line 12375
+  public: "OPTIONS, DESCRIBE, SETUP, TEARDOWN, GET_PARAMETER, SET_PARAMETER, PLAY, PAUSE"
+  auth: digest              # cameras use Digest; Basic headers are classified too
+  realm: "H264DVR"
+
+detection:
+  handshake: low            # OPTIONS / DESCRIBE without credentials: looking (D-06)
+  login_attempt: high       # credentials: trying the doorknob
+  credentials: classify     # Digest responses are matched against the known
+                            # defaults; Basic passwords classified, never stored
+
+fingerprint_notes:
+  - "nmap service-probes ~line 12375: RTSP/1.0 200 OK / Server: H264DVR <v> / Public: OPTIONS, DESCRIBE, ... -> H264DVR rtspd."
+  - "TODO: confirm the realm and 401 header layout against a real Xiongmai capture."

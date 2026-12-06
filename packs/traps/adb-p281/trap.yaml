@@ -1,0 +1,73 @@
+schema: moonstone/trap/v1
+id: adb-p281
+version: 1
+name: Android debug bridge left open (Amlogic p281 TV box)
+engine: adb-cnxn            # firmware engine; see components/decoys/engine_adb
+service: adb
+transport: tcp
+default_ports: [5555]
+
+limits:                     # all required; schema caps them
+  max_bytes: 8192           # CNXN + a few OPENs (schema cap)
+  idle_timeout_ms: 30000    # adb keeps one connection for every command
+  session_deadline_ms: 60000
+  max_attempts: 50          # commands per connection; a real device never cuts adb off
+
+adb:
+  # What adbd answers to CNXN: system type, product properties, features.
+  # nmap's adbConnect probe matches this layout (service-probes ~line 16939).
+  # p281 is the Amlogic S905W reference board: generic, no brand.
+  banner: "device::ro.product.name=p281;ro.product.model=p281;ro.product.device=p281;features=shell_v2,cmd"
+  auth: none                # the exposed debug port botnets look for: commands
+                            # are recorded word for word, never executed
+
+  # Shell answers: fixed text, never executed. A command matches the longest
+  # entry it equals or starts with ("cd" covers "cd /data/local/tmp"). {cmd}
+  # and {arg1} are its first words. Everything else gets not_found, which is
+  # realistic for wget/curl/busybox on stock Android and makes bots show
+  # their fallbacks. Extend freely: add whatever new bots ask for.
+  not_found: "/system/bin/sh: {cmd}: not found\n"
+  responses:
+    # -- who / what am I: what bots ask first to pick a payload
+    - { cmd: "id", out: "uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc) context=u:r:shell:s0\n" }
+    - { cmd: "whoami", out: "shell\n" }
+    - { cmd: "uname", out: "Linux\n" }
+    - { cmd: "uname -a", out: "Linux localhost 3.14.29 #1 SMP PREEMPT Thu Jun 7 16:25:19 CST 2018 armv7l\n" }
+    - { cmd: "uname -m", out: "armv7l\n" }
+    - { cmd: "uname -r", out: "3.14.29\n" }
+    - { cmd: "getprop ro.product.cpu.abi", out: "armeabi-v7a\n" }
+    - { cmd: "getprop ro.product.cpu.abilist", out: "armeabi-v7a,armeabi\n" }
+    - { cmd: "getprop ro.product.model", out: "p281\n" }
+    - { cmd: "getprop ro.product.name", out: "p281\n" }
+    - { cmd: "getprop ro.product.device", out: "p281\n" }
+    - { cmd: "getprop ro.product.brand", out: "Amlogic\n" }
+    - { cmd: "getprop ro.product.manufacturer", out: "Amlogic\n" }
+    - { cmd: "getprop ro.build.version.release", out: "7.1.2\n" }
+    - { cmd: "getprop ro.build.version.sdk", out: "25\n" }
+    - { cmd: "getprop ro.hardware", out: "amlogic\n" }
+    - { cmd: "getprop", out: "" }
+    - { cmd: "pwd", out: "/\n" }
+    - { cmd: "nproc", out: "4\n" }
+    - { cmd: "cat /proc/cpuinfo", out: "processor\t: 0\nmodel name\t: ARMv7 Processor rev 4 (v7l)\nBogoMIPS\t: 48.00\nFeatures\t: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt lpae evtstrm aes pmull sha1 sha2 crc32\nCPU implementer\t: 0x41\nCPU architecture: 7\nCPU variant\t: 0x0\nCPU part\t: 0xd03\nCPU revision\t: 4\n\nHardware\t: Amlogic\nSerial\t\t: 290b1000010e2f2b3132324b4b4d4c58\n" }
+    # -- shell built-ins and quiet tools: no output, exit 0
+    - { cmd: "cd", out: "" }
+    - { cmd: "export", out: "" }
+    - { cmd: "chmod", out: "" }
+    - { cmd: "rm", out: "" }
+    - { cmd: "mkdir", out: "" }
+    - { cmd: "kill", out: "" }
+    - { cmd: "sleep", out: "" }
+    - { cmd: "true", out: "" }
+    - { cmd: "exit", out: "" }
+    # -- file system probes
+    - { cmd: "ls /data/local/tmp", out: "" }
+    - { cmd: "ls", out: "acct\ncache\ncharger\nconfig\nd\ndata\ndefault.prop\ndev\netc\ninit\nmnt\noem\nproc\nroot\nsbin\nsdcard\nstorage\nsys\nsystem\nvendor\n" }
+    - { cmd: "sh", out: "/system/bin/sh: {arg1}: No such file or directory\n", exit: 127 }
+
+detection:
+  handshake: high           # nobody browses to ADB by accident (D-06)
+  login_attempt: high
+
+fingerprint_notes:
+  - "nmap service-probes ~line 16939: CNXN ... device::ro.product.name=..;ro.product.model=..;ro.product.device=..;features=.. -> Android Debug Bridge device."
+  - "Protocol 0x01000000 with payload checksums and maxdata 4096: what nmap's regex requires."

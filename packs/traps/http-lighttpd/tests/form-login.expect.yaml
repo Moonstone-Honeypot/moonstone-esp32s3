@@ -1,0 +1,11 @@
+events:
+  - kind: login
+    trap: http-lighttpd
+    severity: high
+    connections: 1
+    login_attempts: 1
+    usernames: [admin]
+    client: "POST /login.cgi HTTP/1.1"
+    credentials:
+      - { username: admin, class: known_default, id: KD-0003 }
+passwords_stored: false

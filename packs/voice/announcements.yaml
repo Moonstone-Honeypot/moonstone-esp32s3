@@ -1,0 +1,141 @@
+# Spoken alarm announcements (D-19). Edit freely; the build checks this file
+# (tools/voicegen.py) and a mistake fails the build, not the device.
+#
+# Each alarm plays one beep, then one of the sentences below, then the
+# suffix. When scan-back has identified the source, an "identified" update
+# follows (no beep). A new alarm cancels the one still playing; an update
+# never cuts off an alarm.
+#
+# Rule 8: never attacker text. Only these variables exist, and each is
+# filled from Moonstone's own tables, never from anything a device sent:
+#   {service}      spoken name of the decoy that was hit (table "services" below)
+#   {src_ip}       last number of the source address, in words ("sixty six")
+#   {device_type}  what scan-back thinks the source is (table "device_types");
+#                  only in "with_device" and "with_vendor" sentences
+#   {vendor}       its maker with "a" / "an" (table "vendors": "an Apple");
+#                  only in "with_vendor" sentences
+#   {count}        a number in words: login attempts (login), decoy ports
+#                  touched (scan); as counted when the alarm goes off, so
+#                  usually "one"
+#
+# Which sentence: "with_vendor" when the device type and a listed maker are
+# known (scan-back confidence medium or high), else "with_device" when the
+# type is, else "default"; "no_ip" when there is no address (ARP spoof).
+#
+# Writing tips:
+#   - Write numbers as words; digits are rejected (the voice reads them badly).
+#   - Letters, spaces and . , ' ! ? - only. At most 160 characters.
+#   - Spell acronyms as letters with spaces ("S S H").
+#   - Words the voice's dictionary doesn't know are skipped silently; the host
+#     test (make -C test/host) lists any such word.
+#   - Short sentences sound best; each one is spoken as its own phrase.
+
+announcements:
+  # A login attempt that is itself the alarm: the web login page and the
+  # camera stream (just visiting them doesn't alarm, D-06).
+  login:
+    default: "Alert! A device at address ending in {src_ip} tried to log in to the {service}."
+    with_device: "Alert! A {device_type}, address ending in {src_ip}, tried to log in to the {service}."
+    with_vendor: "Alert! {vendor} {device_type}, address ending in {src_ip}, tried to log in to the {service}."
+  # A connection to a decoy port that alarms by itself (Telnet, SSH, the
+  # Android debug port), or a port scan. Also how a Telnet or SSH login
+  # starts: the alarm goes off when the connection opens, before any login.
+  scan:
+    default: "Alert! A device at address ending in {src_ip} connected to the {service}."
+    with_device: "Alert! A {device_type}, address ending in {src_ip}, connected to the {service}."
+    with_vendor: "Alert! {vendor} {device_type}, address ending in {src_ip}, connected to the {service}."
+  # Another device claims to be the router (ARP spoofing).
+  arp_spoof:
+    # The spoofer's own address isn't known yet (the usual case at alarm time).
+    no_ip: "Alert! Another device is pretending to be your router."
+    default: "Alert! The device at address ending in {src_ip} is pretending to be your router."
+    with_device: "Alert! A {device_type}, address ending in {src_ip}, is pretending to be your router."
+    with_vendor: "Alert! {vendor} {device_type}, address ending in {src_ip}, is pretending to be your router."
+  # Another device claimed the address of the device logged in to the
+  # dashboard (spoofed ARP, relayed frames or its cookie from elsewhere):
+  # the session was ended at once and the QR code replaced. The
+  # impersonator's own address is never known here.
+  session_spoof:
+    no_ip: "Alert! Another device is pretending to be the device logged in to your dashboard. That session has been closed."
+  # The dashboard's "Test alarm" button: proves the speaker and the voice.
+  test:
+    no_ip: "This is a test of the alarm. The speaker and the voice are working."
+  # Scan-back has identified the source of an earlier alarm (no beep). Only
+  # when it is fairly sure (confidence medium or high) of the device type,
+  # and once per device unless the result changes. No "default": an
+  # unidentified device gets no update.
+  identified:
+    with_device: "Update. The suspicious device at address ending in {src_ip} appears to be a {device_type}."
+    with_vendor: "Update. The suspicious device at address ending in {src_ip} appears to be {vendor} {device_type}."
+
+# Spoken after every alarm and update. Rendered once at boot, so it adds no
+# delay before the speech starts. No variables. At most 60 characters.
+suffix: "Scan the Q R code for details."
+
+# Spoken names of the decoy services. Every service a trap in packs/traps uses
+# must be listed here (the build checks).
+services:
+  telnet: "Telnet port"
+  ssh: "S S H port"
+  http: "web login page"
+  rtsp: "camera stream"
+  adb: "Android debug port"
+# Used for a service missing above (only possible with a pack added later).
+service_fallback: "decoy"
+
+# Spoken names of scan-back's device classes (components/detect/ident.c).
+# Leave one empty ("") to always use the "default" sentence for that class.
+# Only used when scan-back's confidence is medium or high.
+device_types:
+  tv: "television"
+  streamer: "streaming box"
+  console: "game console"
+  phone_tablet: "phone or tablet"
+  computer: "computer"
+  vm: "virtual machine"
+  printer: "printer"
+  camera: "camera"
+  nas: "network drive"
+  router: "router"
+  iot: "smart home device"
+
+# Spoken names of device makers, with their article ("a Sam sung", "an Apple"),
+# so the sentence reads right whichever maker it is. Spell names the way they
+# sound with words the voice knows ("a Sam sung"): the host test lists any
+# word it doesn't know (Nintendo and Lenovo have no spelling yet). A maker is only ever spoken from this table:
+# the name scan-back found must match a key here exactly (keys are vendor
+# names from packs/intel/, checked at build time), else it is left out and
+# the "with_device" sentence is used. A device can claim to be a listed
+# maker; it can never make Moonstone say anything else.
+vendors:
+  Samsung: "a Sam sung"
+  Apple: "an Apple"
+  Google: "a Google"
+  Amazon: "an Amazon"
+  Microsoft: "a Micro soft"
+  Sony: "a Sew knee"
+  PlayStation: "a PlayStation"
+  LG: "an L G"
+  HP: "an H P"
+  Dell: "a Dell"
+  Intel: "an Intel"
+  Xiaomi: "a Show me"
+  Huawei: "a Wa way"
+  Motorola: "a Motor oh la"
+  OnePlus: "a One Plus"
+  Roku: "a Row coo"
+  Sonos: "a So nose"
+  TCL: "a T C L"
+  Hisense: "a High sense"
+  Vizio: "a Vee zee oh"
+  Philips: "a Philips"
+  Raspberry Pi: "a Raspberry Pi"
+  Synology: "a Sin ology"
+  Netgear: "a Net gear"
+  TP-Link: "a T P Link"
+  Canon: "a Canon"
+  Epson: "an Ebb son"
+  Brother: "a Brother"
+  Hikvision: "a Hike vision"
+  Ring: "a Ring"
+  Nest: "a Nest"

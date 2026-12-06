@@ -1,0 +1,3 @@
+# Not ADB: 24 bytes of HTTP where a message header belongs (bad magic).
+# adbd drops the connection without a reply.
+> GET / HTTP/1.1\r\nHost: x\r\

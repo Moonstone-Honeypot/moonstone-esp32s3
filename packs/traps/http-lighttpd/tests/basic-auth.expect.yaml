@@ -1,0 +1,9 @@
+events:
+  - kind: login
+    trap: http-lighttpd
+    login_attempts: 1
+    usernames: [root]
+    client: "GET / HTTP/1.0"
+    credentials:
+      - { username: root, class: known_default, id: KD-0001 }
+passwords_stored: false

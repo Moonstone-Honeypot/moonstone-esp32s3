@@ -1,0 +1,467 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "moonstone/intel",
+  "title": "Moonstone LAN intel (packs/intel/*.yaml): scan-back classification data (D-24)",
+  "$defs": {
+    "class": {
+      "enum": [
+        "tv",
+        "streamer",
+        "console",
+        "phone_tablet",
+        "computer",
+        "vm",
+        "printer",
+        "camera",
+        "nas",
+        "router",
+        "iot"
+      ]
+    },
+    "os": {
+      "enum": [
+        "android",
+        "ios",
+        "android_or_ios",
+        "macos",
+        "ios_or_macos",
+        "windows",
+        "linux",
+        "android_or_linux",
+        "unix_like",
+        "embedded",
+        "tizen",
+        "webos"
+      ]
+    },
+    "strength": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "evidence": {
+      "enum": [
+        "OUI",
+        "MAC_VM",
+        "PRIVATE_MAC",
+        "TTL64",
+        "TTL128",
+        "TTL255",
+        "RTT_POWERSAVE",
+        "PING_NONE",
+        "SYN",
+        "PTR",
+        "MDNS",
+        "MDNS_TXT",
+        "SSDP",
+        "SSDP_XML",
+        "NETBIOS",
+        "PORTS_NONE",
+        "PORTS_REFUSED",
+        "PORT_SIG",
+        "BANNER",
+        "HTTP",
+        "API",
+        "NAME_HINT",
+        "MODEL_HINT",
+        "EUI64"
+      ]
+    },
+    "vendor_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24,
+      "pattern": "^[ -~]+$"
+    },
+    "vendors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "vendors"
+      ],
+      "properties": {
+        "schema": {
+          "const": "moonstone/vendors/v2"
+        },
+        "vendors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 255,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/vendor_name"
+              },
+              "class": {
+                "$ref": "#/$defs/class"
+              },
+              "match": {
+                "type": "string",
+                "minLength": 1
+              },
+              "prefixes": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{2}(:[0-9a-f]{2}){2}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "scanback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "ports"
+      ],
+      "properties": {
+        "schema": {
+          "const": "moonstone/scanback/v2"
+        },
+        "ports": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 48,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "port",
+              "hint"
+            ],
+            "properties": {
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "hint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24,
+                "pattern": "^[ -~]+$"
+              },
+              "banner": {
+                "type": "boolean"
+              },
+              "http": {
+                "type": "boolean"
+              },
+              "class": {
+                "$ref": "#/$defs/class"
+              },
+              "os": {
+                "$ref": "#/$defs/os"
+              },
+              "strength": {
+                "$ref": "#/$defs/strength"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tcpsig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "rules"
+      ],
+      "properties": {
+        "schema": {
+          "const": "moonstone/tcpsig/v2"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32,
+                "pattern": "^[ -~]+$"
+              },
+              "ittl": {
+                "enum": [
+                  32,
+                  64,
+                  128,
+                  255
+                ]
+              },
+              "layout": {
+                "type": "string",
+                "maxLength": 40,
+                "pattern": "^((M|N|W|S|T|E|\\?\\d{1,3})(,(M|N|W|S|T|E|\\?\\d{1,3}))*)?$"
+              },
+              "win": {
+                "type": "array",
+                "maxItems": 4,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              },
+              "os": {
+                "$ref": "#/$defs/os"
+              }
+            }
+          }
+        }
+      }
+    },
+    "hints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "hints"
+      ],
+      "properties": {
+        "schema": {
+          "const": "moonstone/hints/v1"
+        },
+        "hints": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 192,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "pattern"
+            ],
+            "properties": {
+              "source": {
+                "enum": [
+                  "mdns_service",
+                  "model",
+                  "device_type",
+                  "os_text",
+                  "name",
+                  "manufacturer",
+                  "banner",
+                  "http_server",
+                  "http_title",
+                  "ssdp_server"
+                ]
+              },
+              "match": {
+                "enum": [
+                  "prefix",
+                  "contains",
+                  "exact"
+                ]
+              },
+              "pattern": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[ -~]+$"
+              },
+              "class": {
+                "$ref": "#/$defs/class"
+              },
+              "os": {
+                "$ref": "#/$defs/os"
+              },
+              "strength": {
+                "$ref": "#/$defs/strength"
+              },
+              "vendor": {
+                "$ref": "#/$defs/vendor_name"
+              }
+            }
+          }
+        }
+      }
+    },
+    "probes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "probes"
+      ],
+      "properties": {
+        "schema": {
+          "const": "moonstone/probes/v1"
+        },
+        "probes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "port",
+              "format",
+              "path",
+              "fields"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9_]{1,15}$"
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "format": {
+                "enum": [
+                  "json",
+                  "xml"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^/[!-~]*$"
+              },
+              "vendor": {
+                "$ref": "#/$defs/vendor_name"
+              },
+              "class": {
+                "$ref": "#/$defs/class"
+              },
+              "os": {
+                "$ref": "#/$defs/os"
+              },
+              "strength": {
+                "$ref": "#/$defs/strength"
+              },
+              "fields": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "target",
+                    "key"
+                  ],
+                  "properties": {
+                    "target": {
+                      "enum": [
+                        "vendor",
+                        "model",
+                        "friendly",
+                        "device_type",
+                        "os_text",
+                        "require"
+                      ]
+                    },
+                    "key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40,
+                      "pattern": "^[!-~]+$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "rules"
+      ],
+      "properties": {
+        "schema": {
+          "const": "moonstone/rules/v1"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rtt_powersave_min_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "rtt_powersave_spread_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "all",
+              "strength"
+            ],
+            "properties": {
+              "all": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                }
+              },
+              "none": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                }
+              },
+              "class": {
+                "$ref": "#/$defs/class"
+              },
+              "os": {
+                "$ref": "#/$defs/os"
+              },
+              "strength": {
+                "$ref": "#/$defs/strength"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

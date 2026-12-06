@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moonstone</title>
+<style>
+:root{--bg:#202020;--side:#1a1a1a;--line:#333;--line2:#444;--text:#ececec;--soft:#cfcfcf;--muted:#9b9b9b;--chip:#3b3b3b;--blue:#4b6fd6;--red:#e5484d;--amber:#d4a23c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#8fb0ff}
+.app{display:flex;min-height:100vh}
+.side{width:236px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 8px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:8px;padding:4px 10px 16px;font-weight:600;font-size:15px;min-width:0}
+.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unit{font-size:11px;font-weight:500;background:var(--chip);color:var(--soft);padding:1px 6px;border-radius:4px;white-space:nowrap}
+.side a{display:flex;justify-content:space-between;align-items:center;color:var(--text);text-decoration:none;padding:6px 10px;border-radius:6px;margin:1px 0}
+.side a:hover{background:#252525}
+.side a.on{background:#2b2b2b}
+.side .sub a{padding-left:28px;color:var(--soft)}
+.side .n{font-size:12px;color:var(--muted);margin-left:8px}
+.narrow{display:none}
+.foot{margin-top:auto;padding:12px 10px 2px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.foot b{display:block;color:var(--text);font-weight:500}
+main{flex:1;min-width:0;padding:34px 42px 60px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:26px;font-weight:600;margin:0 0 6px}
+h2{font-size:17px;font-weight:600;margin:34px 0 2px}
+.lead{margin:0;color:var(--soft)}
+.tools{display:flex;gap:12px;align-items:center;margin:24px 0 16px}
+input[type=search],input[type=text],select{background:#1b1b1b;color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font:inherit}
+input[type=search]{flex:1;max-width:660px}
+input:focus,select:focus{outline:2px solid #3d5fc4;outline-offset:-1px}
+.pill{display:inline-block;background:var(--chip);color:var(--soft);border-radius:999px;padding:2px 10px;font-size:12px}
+table.list{width:100%;border-collapse:collapse;margin-top:14px}
+.list th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#bdbdbd;font-weight:600;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.list td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.list td.empty{color:var(--muted);padding:28px 12px}
+.b{font-weight:600}
+.s{color:var(--soft);word-break:break-word}
+.m{color:var(--muted)}
+.tag{display:inline-block;font-size:12px;line-height:18px;background:var(--chip);color:#ddd;padding:0 6px;border-radius:3px;margin:5px 4px 0 0}
+.tag.blue{background:#3b5bb5;color:#fff}
+.tag.red{background:#6e2124;color:#ffd0d0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#777;margin-right:8px;vertical-align:1px}
+.dot.alarm{background:var(--red)}
+.dot.medium{background:var(--amber)}
+.more{background:none;border:0;color:var(--soft);font:inherit;font-size:18px;line-height:1;letter-spacing:1px;cursor:pointer;padding:2px 8px;border-radius:5px}
+.more:hover,.more[aria-expanded=true]{background:#2d2d2d}
+tr.detail td{background:#1a1a1a;padding:16px 18px}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.rows{border-top:1px solid var(--line);margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:15px 0;border-bottom:1px solid var(--line)}
+.row>div:first-child{flex:1;min-width:0}
+.row .name{font-weight:500}
+.row .help{color:var(--muted);font-size:13px;margin-top:2px}
+.row .ctl{display:flex;gap:8px;align-items:center;flex:none}
+.switch{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:10px;background:#4a4a4a;position:relative;cursor:pointer;margin:0;flex:none}
+.switch::before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#eee;transition:left .12s}
+.switch:checked{background:var(--blue)}
+.switch:checked::before{left:18px}
+.switch:disabled{opacity:.5;cursor:not-allowed}
+.btn{background:#2c2c2c;border:1px solid var(--line2);color:var(--text);padding:7px 13px;border-radius:6px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#333}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{color:#ff9a9a;border-color:#6b2b2b}
+.btn:disabled{opacity:.5;cursor:default}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2e2e2e;border:1px solid var(--line2);border-radius:8px;padding:9px 16px;max-width:90vw}
+#toast.bad{border-color:#7a2d2d;color:#ffb0b0}
+.page[hidden],#toast[hidden]{display:none}
+@media (max-width:780px){
+.app{flex-direction:column}
+.side{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px;border-right:0;border-bottom:1px solid var(--line)}
+.brand{padding:4px 10px;width:100%}
+.side .sub,.foot{display:none}
+main{padding:22px 14px 60px}
+.list .wide{display:none}
+.narrow{display:block}
+.list td,.list th{padding:11px 6px}
+.row.wrap{flex-wrap:wrap}
+.row.wrap>div:first-child{flex-basis:100%}
+.row{gap:14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side">
+  <div class="brand"><span>Moonstone</span><span class="unit" id="unit">-</span></div>
+  <a href="#/detections" data-page="detections">Detections <span class="n" id="navcount"></span></a>
+  <a href="#/settings" data-page="settings">Settings</a>
+  <div class="sub">
+    <a href="#/settings/alarm">Alarm and voice</a>
+    <a href="#/settings/place">Location and time</a>
+    <a href="#/settings/protect">Protection</a>
+    <a href="#/settings/maint">Maintenance</a>
+  </div>
+  <a href="#/system" data-page="system">System</a>
+  <div class="foot"><b id="footip">-</b><span id="footver">-</span></div>
+</nav>
+
+<main>
+<section class="page" id="p-detections">
+  <h1>Detections</h1>
+  <p class="lead">Devices on your network that touched one of Moonstone's decoy services.</p>
+  <div class="tools"><input type="search" id="q" placeholder="Search by address, MAC, service, username…" autocomplete="off"></div>
+  <span class="pill" id="count">-</span>
+  <table class="list">
+    <thead><tr><th>Source</th><th class="wide">Service</th><th class="wide">Activity</th><th>Last seen</th><th></th></tr></thead>
+    <tbody id="events"></tbody>
+  </table>
+</section>
+
+<section class="page" id="p-settings" hidden>
+  <div class="head">
+    <div><h1>Settings</h1><p class="lead">Changes apply at once unless noted.</p></div>
+  </div>
+  <div id="groups"></div>
+</section>
+
+<section class="page" id="p-system" hidden>
+  <h1>System</h1>
+  <p class="lead">This unit and what it is watching.</p>
+  <div class="rows"><dl class="kv" id="sys" style="padding:16px 0"></dl></div>
+</section>
+</main>
+</div>
+<div id="toast" hidden></div>
+
+<noscript><p>JavaScript is off. Raw data: <a href="/api/status">/api/status</a> <a href="/api/events">/api/events</a></p></noscript>
+<script src="/app.js"></script>
+</body>
+</html>

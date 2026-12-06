@@ -1,0 +1,10 @@
+menu "Moonstone persona"
+
+    config MOONSTONE_PERSONA
+        string "Persona"
+        default "android-tvbox"
+        help
+            Which persona from packs/personas/ to compile into the firmware.
+            tools/packc.py validates it and its traps at build time.
+
+endmenu

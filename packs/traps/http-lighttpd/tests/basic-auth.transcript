@@ -1,0 +1,6 @@
+# A bot trying Basic auth: root:xc3511 (base64 cm9vdDp4YzM1MTE=).
+> GET / HTTP/1.0
+> Authorization: Basic cm9vdDp4YzM1MTE=
+>
+< HTTP/1.1 200 OK\r\n
+< Invalid username or password.

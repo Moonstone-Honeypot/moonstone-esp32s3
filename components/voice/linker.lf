@@ -1,0 +1,12 @@
+# Static buffers in PSRAM, except the ones the SIMD kernels read: the
+# engine's quantised-activation scratch (g_scr) and head accumulators
+# (g_acc_head) stay internal (the kernels can't read PSRAM). The rest
+# (float rings, FFT buffers, the dictionary workspace) is scalar-only.
+[mapping:voice]
+archive: libvoice.a
+entries:
+    if SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY = y:
+        nano_lex_g2p (extram_bss)
+        snt_nano (extram_bss)
+        snt_nano:g_scr (default)
+        snt_nano:g_acc_head (default)

@@ -1,0 +1,31 @@
+schema: moonstone/trap/v1
+id: ssh-dropbear
+version: 2
+name: Dropbear SSH server (password login, always fails)
+engine: ssh-login           # firmware engine; see components/decoys/engine_ssh (wolfSSH)
+service: ssh
+transport: tcp
+default_ports: [22]
+
+limits:                     # all required; schema caps them
+  max_bytes: 8192           # key exchange + a few auth packets
+  idle_timeout_ms: 30000    # a human typing a password
+  session_deadline_ms: 60000
+  max_attempts: 3           # then "Permission denied" and disconnect, like Dropbear
+
+prompts:
+  # The SSH version line (RFC 4253 4.2). Key exchange follows with the unit's
+  # own persistent host key, so the client shows its fingerprint prompt.
+  banner: "SSH-2.0-dropbear_2020.81\r\n"
+  failure_delay_ms: [1500, 2500]  # pause after a wrong password, randomized
+
+detection:
+  handshake: high           # nothing benign connects to SSH on a TV box
+  login_attempt: high
+  credentials: classify     # D-08: usernames kept; passwords compared with
+                            # creds/known-defaults.yaml on arrival, never stored
+
+fingerprint_notes:
+  - "nmap service-probes ~line 3651: m|^SSH-2\\.0-dropbear_([-\\w.]+)\\r?\\n| -> Dropbear sshd <version>."
+  - "2020.81 is common on OpenWrt-era and Android-box firmware; verify against a real capture."
+  - "TODO: match Dropbear 2020.81's KEXINIT algorithm lists (ssh2-enum-algos)."

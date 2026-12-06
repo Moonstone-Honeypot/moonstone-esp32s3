@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "moonstone/trap/v1",
+  "title": "Moonstone trap",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "name",
+    "engine",
+    "service",
+    "transport",
+    "default_ports",
+    "limits",
+    "detection"
+  ],
+  "properties": {
+    "schema": {
+      "const": "moonstone/trap/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,31}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "engine": {
+      "enum": [
+        "line-login",
+        "banner",
+        "http-login",
+        "adb-cnxn",
+        "rtsp",
+        "ssh-banner",
+        "cast",
+        "printer-raw",
+        "ipp",
+        "snmp-get",
+        "onvif",
+        "ssh-login"
+      ]
+    },
+    "service": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,10}$"
+    },
+    "transport": {
+      "enum": [
+        "tcp",
+        "udp"
+      ]
+    },
+    "default_ports": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 65535
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_bytes",
+        "idle_timeout_ms",
+        "session_deadline_ms"
+      ],
+      "properties": {
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 8192
+        },
+        "idle_timeout_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 30000
+        },
+        "session_deadline_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 60000
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      }
+    },
+    "negotiation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hex": {
+          "type": "string",
+          "pattern": "^([0-9A-F]{2})( [0-9A-F]{2}){0,63}$"
+        }
+      }
+    },
+    "prompts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "banner": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "login": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "password": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "failure": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "failure_delay_ms": {
+          "$ref": "#/$defs/range"
+        }
+      }
+    },
+    "http": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "server",
+        "auth",
+        "page"
+      ],
+      "properties": {
+        "server": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7E]{1,64}$"
+        },
+        "auth": {
+          "enum": [
+            "form",
+            "basic"
+          ]
+        },
+        "realm": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x21\\x23-\\x7E]{1,64}$"
+        },
+        "user_field": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+        },
+        "pass_field": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+        },
+        "error": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "page": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      }
+    },
+    "rtsp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "server",
+        "auth",
+        "realm",
+        "public"
+      ],
+      "properties": {
+        "server": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x7E]{1,64}$"
+        },
+        "auth": {
+          "enum": [
+            "digest",
+            "basic"
+          ]
+        },
+        "realm": {
+          "type": "string",
+          "pattern": "^[\\x20-\\x21\\x23-\\x7E]{1,64}$"
+        },
+        "public": {
+          "type": "string",
+          "pattern": "^[A-Z_, ]{1,128}$"
+        }
+      }
+    },
+    "adb": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "banner",
+        "auth"
+      ],
+      "properties": {
+        "banner": {
+          "type": "string",
+          "pattern": "^device::[\\x20-\\x7E]{1,248}$"
+        },
+        "auth": {
+          "enum": [
+            "none",
+            "token"
+          ]
+        },
+        "not_found": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "responses": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cmd",
+              "out"
+            ],
+            "properties": {
+              "cmd": {
+                "type": "string",
+                "pattern": "^[\\x20-\\x7E]{1,64}$"
+              },
+              "out": {
+                "type": "string",
+                "maxLength": 1024
+              },
+              "exit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            }
+          }
+        }
+      }
+    },
+    "on_exhausted": {
+      "enum": [
+        "close"
+      ]
+    },
+    "detection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handshake"
+      ],
+      "properties": {
+        "handshake": {
+          "$ref": "#/$defs/severity"
+        },
+        "login_attempt": {
+          "$ref": "#/$defs/severity"
+        },
+        "credentials": {
+          "enum": [
+            "classify",
+            "ignore"
+          ]
+        }
+      }
+    },
+    "fingerprint_notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      }
+    }
+  },
+  "$defs": {
+    "severity": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "range": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5000
+      }
+    }
+  }
+}

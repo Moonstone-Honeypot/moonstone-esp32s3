@@ -1,0 +1,12 @@
+# A browser opening the page. A lone ">" sends an empty line (end of headers).
+> GET / HTTP/1.1
+> Host: 192.168.1.33
+> User-Agent: Mozilla/5.0
+> Accept: text/html
+>
+< HTTP/1.1 200 OK\r\n
+< Server: lighttpd/1.4.59\r\n
+< Content-Type: text/html\r\n
+< <title>Login</title>
+< <h2>{hostname}</h2>
+< <div class="err"></div>

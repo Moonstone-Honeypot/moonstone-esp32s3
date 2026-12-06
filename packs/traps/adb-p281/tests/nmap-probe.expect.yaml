@@ -1,0 +1,8 @@
+events:
+  - kind: scan
+    trap: adb-p281
+    persona: android-tvbox
+    severity: high
+    connections: 1
+    client: "host::"
+passwords_stored: false

@@ -1,0 +1,62 @@
+schema: moonstone/trap/v1
+id: http-lighttpd
+version: 1
+name: Embedded web admin login (lighttpd)
+engine: http-login          # firmware engine; see components/decoys/engine_http
+service: http
+transport: tcp
+default_ports: [80]
+
+limits:                     # all required; schema caps them
+  max_bytes: 4096           # one request: headers (2 KB cap) + form body (512 B cap)
+  idle_timeout_ms: 10000
+  session_deadline_ms: 15000
+
+prompts:
+  failure_delay_ms: [400, 900]  # a CGI login check takes a moment
+
+http:
+  server: "lighttpd/1.4.59" # nmap service-probes ~line 9770: Server: lighttpd/<version>
+  auth: form                # login page with a form; Basic auth headers count too
+  user_field: username
+  pass_field: password
+  error: "Invalid username or password."
+  page: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login</title>
+    <style>
+    body{font-family:Arial,sans-serif;background:#eef0f3;margin:0}
+    .box{width:300px;margin:90px auto;background:#fff;border:1px solid #ccd;padding:24px}
+    h2{margin:0 0 16px;font-size:18px;color:#334}
+    label{display:block;font-size:13px;margin:10px 0 4px;color:#556}
+    input{width:100%;box-sizing:border-box;padding:7px;border:1px solid #bbc}
+    button{margin-top:16px;width:100%;padding:8px;background:#3b6ea5;color:#fff;border:0}
+    .err{color:#c33;font-size:13px;min-height:16px}
+    </style>
+    </head>
+    <body>
+    <div class="box">
+    <h2>{hostname}</h2>
+    <form method="post" action="/login.cgi">
+    <div class="err">{error}</div>
+    <label for="u">Username</label><input id="u" name="username" autocomplete="username">
+    <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password">
+    <button type="submit">Log in</button>
+    </form>
+    </div>
+    </body>
+    </html>
+
+detection:
+  handshake: low            # a page visit is a knock: logged, no alarm (D-06)
+  login_attempt: high
+  credentials: classify     # D-08: usernames kept; passwords compared with
+                            # creds/known-defaults.yaml on arrival, never stored
+
+fingerprint_notes:
+  - "nmap service-probes ~line 9770: m|^HTTP/1.1 \\d\\d\\d ...Server: lighttpd/([\\w._-]+)\\r\\n| -> lighttpd <version>."
+  - "No Date header (no wall clock until SNTP, S4): a small tell for careful scanners."

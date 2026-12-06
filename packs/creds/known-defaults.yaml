@@ -1,0 +1,17 @@
+schema: moonstone/creds/v1
+version: 1
+# Default credential pairs used by IoT botnets. IDs are stable forever:
+# never renumber, only append. Telemetry and SIEM refer to IDs, not values.
+# Source: Mirai's public source (2016) credential table; extend from botnet
+# reports (e.g. TuxBot v3) with citations in the commit message.
+entries:
+  - { id: KD-0001, user: root,    pass: xc3511 }
+  - { id: KD-0002, user: root,    pass: vizxv }
+  - { id: KD-0003, user: admin,   pass: admin }
+  - { id: KD-0004, user: root,    pass: admin }
+  - { id: KD-0005, user: root,    pass: "888888" }
+  - { id: KD-0006, user: root,    pass: default }
+  - { id: KD-0007, user: support, pass: support }
+  - { id: KD-0008, user: root,    pass: root }
+  - { id: KD-0009, user: admin,   pass: password }
+  - { id: KD-0010, user: root,    pass: "12345" }

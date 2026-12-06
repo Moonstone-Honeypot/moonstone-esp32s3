@@ -1,0 +1,74 @@
+# Device-API probes for scan-back (D-24). When the suspect has `port` open,
+# Moonstone sends ONE read-only `GET path` (no credentials, no body) and
+# extracts only the listed fields; the rest of the response is discarded
+# unread. Responses are capped at 8 KB and 3 s.
+#
+#   id        [a-z0-9_], 1..15 chars; shown as evidence API_<ID>
+#   format    json | xml
+#   path      starts with "/", no spaces, at most 64 chars
+#   vendor    our vendor name for a successful answer (optional)
+#   class / os / strength   what a successful answer means (optional)
+#   fields    1..4 of {target, key}:
+#               target  vendor | model | friendly | device_type | os_text | require
+#                       (device_type / os_text are matched against hints.yaml,
+#                        require must be present, its value is discarded)
+#               key     JSON: dotted path "device.modelName"
+#                       XML:  element "model-name" or "Tag@attr"
+#
+# Allow-list (D-24): only vendor, model, friendly name, type and OS text.
+# Never list serial numbers, MACs, device IDs, UUIDs or tokens as fields.
+schema: moonstone/probes/v1
+probes:
+  - id: samsung
+    port: 8001
+    format: json
+    path: "/api/v2/"
+    vendor: Samsung
+    class: tv
+    os: tizen
+    strength: high
+    fields:
+      - { target: model, key: "device.modelName" }
+      - { target: friendly, key: "device.name" }
+      - { target: device_type, key: "device.type" }
+      - { target: os_text, key: "device.OS" }
+  - id: cast
+    port: 8008
+    format: json
+    path: "/setup/eureka_info?params=name,device_info"
+    class: streamer
+    strength: medium
+    fields:
+      - { target: friendly, key: "name" }
+      - { target: model, key: "device_info.model_name" }
+      - { target: vendor, key: "device_info.manufacturer" }
+  - id: roku
+    port: 8060
+    format: xml
+    path: "/query/device-info"
+    vendor: Roku
+    class: streamer
+    strength: high
+    fields:
+      - { target: model, key: "model-name" }
+      - { target: friendly, key: "user-device-name" }
+      - { target: vendor, key: "vendor-name" }
+  - id: sonos
+    port: 1400
+    format: xml
+    path: "/xml/device_description.xml"
+    vendor: Sonos
+    class: iot
+    strength: high
+    fields:
+      - { target: model, key: "modelName" }
+      - { target: friendly, key: "roomName" }
+      - { target: vendor, key: "manufacturer" }
+  - id: plex
+    port: 32400
+    format: xml
+    path: "/identity"
+    class: computer
+    strength: low
+    fields:
+      - { target: require, key: "MediaContainer@machineIdentifier" }

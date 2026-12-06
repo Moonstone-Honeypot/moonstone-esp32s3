@@ -1,0 +1,21 @@
+menu "Moonstone wall clock"
+
+    config MOONSTONE_CLOCK_GATEWAY_NTP
+        bool "Ask the gateway for the time first"
+        default y
+        help
+            Try the default gateway as an NTP server before the persona's own
+            NTP host (most home routers answer; if not, lwIP moves on to the
+            next server after its timeout). Never asks DHCP for an NTP server:
+            Android doesn't request option 42, so it would change the DHCP
+            fingerprint of the persona.
+
+    config MOONSTONE_TZ
+        string "Time zone (POSIX TZ string)"
+        default "UTC0"
+        help
+            Local time for the e-paper clock (S4 idle screen), e.g.
+            "EST5EDT,M3.2.0,M11.1.0" or "CET-1CEST,M3.5.0,M10.5.0/3".
+            Event times are always UTC. The setup portal will set this later.
+
+endmenu

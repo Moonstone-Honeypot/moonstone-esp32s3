@@ -1,0 +1,41 @@
+schema: moonstone/trap/v1
+id: telnet-busybox
+version: 1
+name: BusyBox telnetd login
+engine: line-login          # firmware engine; see components/decoys/engine_line_login
+service: telnet
+transport: tcp
+default_ports: [23, 2323]
+
+limits:                     # all required; schema caps them
+  max_bytes: 4096
+  idle_timeout_ms: 15000
+  session_deadline_ms: 30000
+  max_attempts: 3
+
+negotiation:                # sent on connect, before the prompt
+  # BusyBox telnetd option negotiation. Verify against a capture from a
+  # real device before release (firmware sends the same bytes since S1).
+  hex: "FF FD 01 FF FD 1F FF FD 21 FF FB 01 FF FB 03"
+
+prompts:
+  banner: "\r\n\r\n"        # blank lines before the prompt (empty /etc/issue), sent
+                            # with the negotiation and prompt as one segment
+  login: "{hostname} login: "   # {hostname} = persona hostname, never attacker text
+  password: "Password: "
+  # After the (unechoed) password the engine ends the line with \r\n, waits
+  # failure_delay_ms, then sends `failure`. Fixed 1500 ms today; per-unit
+  # timing variation is an S2 item.
+  failure: "Login incorrect\r\n"
+  failure_delay_ms: [1500, 1500]
+
+on_exhausted: close         # after max_attempts: close, never a shell
+
+detection:
+  handshake: high
+  login_attempt: high
+  credentials: classify     # D-08: usernames kept; each password compared with
+                            # creds/known-defaults.yaml on arrival, then wiped
+
+fingerprint_notes:
+  - "nmap service-probes: BusyBox telnetd match expects DO LFLOW (FF FD 21)."

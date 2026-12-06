@@ -1,0 +1,25 @@
+menu "Moonstone web UI"
+
+    config MOONSTONE_WEBUI_8080
+        bool "Status UI on port 8080 (unauthenticated; development)"
+        default n
+        help
+            The original status page on :8080: no login, and a fixed port
+            that fingerprints every Moonstone unit (D-11). Off by default
+            from S4; the UI moves behind the QR token on the persona's HTTP
+            port. Kept as an option, not deleted: it may come back for admin
+            versions (behind HTTPS + password, D-12). TODO: clean up or
+            rework once the port-80 UI exists.
+
+    config MOONSTONE_WEBUI_ALLOW_CLEAR
+        bool "Allow clearing detections from the web UI (testing)"
+        default n
+        help
+            Adds POST /api/clear and a "Clear" button on the status page.
+            It is unauthenticated: anyone on the LAN, including an intruder,
+            could wipe the detection list. Requests must carry the header
+            "X-Moonstone-Action: clear", which a cross-site form or script in
+            another origin cannot send, so a malicious web page can't trigger
+            it through your browser. Disable for real deployments.
+
+endmenu

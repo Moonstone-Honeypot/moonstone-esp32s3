@@ -1,0 +1,50 @@
+schema: moonstone/persona/v1
+id: android-tvbox
+version: 1
+name: Budget Android TV box
+audience: home              # home default (D-07)
+description: >
+  Off-brand Android TV/media box with ADB and Telnet left open — the most
+  tempting device on a typical home network.
+
+identity:
+  hostname: "android-{rand4hex}"   # generated once per unit, then stable
+  dhcp_vendor_class: "android-dhcp-11"
+  mdns: []                  # TODO S2b: services a real box advertises (needs a capture)
+  ssdp: []                  # TODO S2b: UPnP device description (needs a capture)
+  mac_override: false       # admin choice only
+  dhcp_param_list: [1, 3, 6, 15, 26, 28, 51, 58, 59, 43]   # option 55, Android dhcpcd
+                            # (unverified: confirm with a capture, like mdns/ssdp)
+  ip_ttl: 64                # Linux/Android (D-28); lwIP's TTL is global
+
+traps:                      # trap id → ports (defaults if omitted)
+  - trap: telnet-busybox
+    ports: [23, 2323]
+  - trap: adb-p281          # ADB left open: bot commands recorded, never run
+    ports: [5555]
+  - trap: http-lighttpd     # login page; form + Basic auth attempts
+    ports: [80]
+  - trap: rtsp-h264dvr      # NVR-style RTSP; Digest logins classified
+    ports: [554]
+  - trap: ssh-dropbear      # banner + client version string only (no username:
+    ports: [22]             # that needs the SSH key exchange, D-08)
+
+timing:                     # per-unit variation so units don't look identical
+  connect_delay_ms: [0, 120]
+  response_jitter_ms: [20, 250]
+
+cover_traffic:              # D-28: data only until the engines exist (ROADMAP Phase D).
+  # Guardrails: public endpoints meant to be hit only; no vendor APIs, no fake
+  # authentication, no lookalike domains; never LAN hosts (schema refuses IP
+  # literals and local names); off in no-internet mode; byte-capped.
+  enabled: true
+  max_bytes_per_hour: 65536
+  jobs:
+    - { engine: http_get, host: connectivitycheck.gstatic.com, path: /generate_204, every_min: [30, 90] }
+    - { engine: ntp, host: pool.ntp.org, every_min: [60, 240] }
+    - { engine: dns_lookup, host: play.googleapis.com, every_min: [20, 120] }
+    - { engine: dns_lookup, host: www.google.com, every_min: [20, 120] }
+    - { engine: tls_hello, host: www.gstatic.com, every_min: [120, 480], heartbeat: true }   # update-check-like burst; the heartbeat rides here
+
+voice:
+  device_type: "Android TV box"   # used for {device_type}; fixed text only

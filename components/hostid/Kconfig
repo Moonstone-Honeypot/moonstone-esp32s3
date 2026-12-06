@@ -1,0 +1,101 @@
+menu "Moonstone: who did it (hostid)"
+
+config MOONSTONE_ARPWATCH
+    bool "Detect ARP spoofing of the default gateway"
+    default y
+    help
+        Learn the gateway's MAC once per network (exactly one MAC must answer
+        an ARP request), keep it in NVS, and raise a high alarm when another
+        MAC claims the gateway's IP (S3.2). Only ARP that reaches Moonstone is
+        seen (no promiscuous mode): a spoof of the whole subnet or gratuitous
+        ARP is caught, a spoof aimed at one other device is not. The
+        spoofer's own IP is used only once only its MAC answers for it.
+
+config MOONSTONE_ARPWATCH_PIN
+    bool "Pin the gateway's MAC (static ARP entry)"
+    depends on MOONSTONE_ARPWATCH
+    default y
+    help
+        Moonstone's own traffic keeps going to the real gateway while a
+        spoof is running. A new router keeps Moonstone off the internet until
+        its MAC is learned again (/api/clear while testing).
+
+config MOONSTONE_SCANBACK
+    bool "Scan back the source of an alarm"
+    default y
+    help
+        After a completed handshake from a LAN host that sets off an alarm,
+        probe that host (and only it): ping, reverse DNS at the gateway,
+        unicast mDNS / SSDP / NetBIOS, TCP connect to the signature ports in
+        packs/intel/scanback.yaml, banners, and read-only HTTP GETs from
+        packs/intel/probes.yaml. Never logs in (scan-back rules, D-24).
+
+config MOONSTONE_SCANBACK_MAX_PACKETS
+    int "Scan-back budget: packets sent per scan"
+    depends on MOONSTONE_SCANBACK
+    range 20 250
+    default 80
+
+config MOONSTONE_SCANBACK_MAX_MS
+    int "Scan-back budget: wall time per scan (ms)"
+    depends on MOONSTONE_SCANBACK
+    range 2000 60000
+    default 10000
+
+config MOONSTONE_SCANBACK_RESCAN_MIN
+    int "Scan a source IP at most once per N minutes"
+    depends on MOONSTONE_SCANBACK
+    range 1 1440
+    default 30
+
+config MOONSTONE_SCANBACK_QUIET_S
+    int "Wait until the source has been quiet this long (s)"
+    depends on MOONSTONE_SCANBACK
+    range 0 600
+    default 30
+    help
+        A scan-back shows the attacker that the decoy is watching. It waits
+        until the source has had no open decoy session, no new connection,
+        SYN or login for this long, so the traps record everything it was
+        going to do first (D-24). 0 = at once.
+
+config MOONSTONE_SCANBACK_MAX_WAIT_S
+    int "Scan after this long anyway (s)"
+    depends on MOONSTONE_SCANBACK
+    range 0 3600
+    default 300
+    help
+        A source that keeps attacking cannot hold the scan off for ever: it
+        starts after this long regardless, while the device is still here.
+
+config MOONSTONE_SCANBACK_QUEUE
+    int "Scans waiting at most"
+    depends on MOONSTONE_SCANBACK
+    range 1 4
+    default 2
+
+config MOONSTONE_SCANBACK_PARALLEL
+    int "TCP connects in flight during a scan"
+    depends on MOONSTONE_SCANBACK
+    range 1 8
+    default 8
+
+config MOONSTONE_SCANBACK_FOLLOWUP
+    bool "Keep scanning watched suspects"
+    depends on MOONSTONE_SCANBACK
+    default y
+    help
+        While a suspect is watched (24 h after its last alarm) and online,
+        scan it again each time the rate limit allows, so a phone that was
+        asleep, or a device that opens a service later, is still identified
+        (D-24).
+
+config MOONSTONE_PRESENCE_POLL_S
+    int "Presence poll interval for alarmed hosts (s)"
+    range 2 60
+    default 5
+    help
+        Every N seconds, send an ARP request to each host that set off an alarm
+        in the last 24 h. No ARP answer for 20 s = offline ("unplug it" test).
+
+endmenu

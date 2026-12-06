@@ -1,0 +1,8 @@
+events:
+  - kind: login
+    trap: rtsp-h264dvr
+    usernames: [root]
+    client: "DESCRIBE rtsp://192.168.1.33:554/live.sdp RTSP/1.0"
+    credentials:
+      - { username: root, class: known_default, id: KD-0001 }
+passwords_stored: false

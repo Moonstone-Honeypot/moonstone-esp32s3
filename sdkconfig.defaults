@@ -1,0 +1,71 @@
+# Waveshare ESP32-S3-ePaper-1.54 (V2), ESP-IDF v6.1.1
+# Everything the board depends on lives here, never only in the generated sdkconfig.
+
+# --- Target / flash ---
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+# Custom table: 4 MB app (on-chip speech, D-19, brings a 1.5 MB dictionary). NVS unchanged.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# --- 8 MB octal PSRAM (same settings as Waveshare's V2 examples) ---
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+
+# --- Console on the native USB port (/dev/ttyACM0) ---
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+CONFIG_FREERTOS_HZ=1000
+
+# --- Sockets: web UI max_open_sockets(4) + httpd internals (~7), 6 decoy listeners,
+# 12 decoy sessions (DECOY_MAX_SESSIONS), scan-back (8 TCP + 1 UDP + 1 raw ICMP,
+# D-24), plus headroom for sockets being reset.
+CONFIG_LWIP_MAX_SOCKETS=42
+# Active TCP PCBs: 12 decoy sessions + 4 web UI + 8 scan-back connects.
+CONFIG_LWIP_MAX_ACTIVE_TCP=26
+# Modern browsers send large header blocks; 431 errors otherwise.
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048
+# Abortive close (RST) for connections rejected by the decoy session caps.
+CONFIG_LWIP_SO_LINGER=y
+
+# --- Alarm: onboard speaker on J2 (ES8311 DAC -> NS4150B). The audio rail (GPIO42) is
+# powered only while beeping; the microphone on that rail is never recorded.
+# For silent testing: CONFIG_MOONSTONE_ALARM_LOG=y.
+CONFIG_MOONSTONE_ALARM_SPEAKER=y
+CONFIG_MOONSTONE_BEEP_MS=150
+CONFIG_MOONSTONE_BEEP_GAP_MS=150
+CONFIG_MOONSTONE_SPEAKER_TONE_HZ=2000
+CONFIG_MOONSTONE_SPEAKER_AMPLITUDE=16000
+
+# --- Legacy status UI on :8080 (unauthenticated, fingerprints the unit; D-11).
+# Off by default; kept for development and possible admin versions. ---
+CONFIG_MOONSTONE_WEBUI_8080=n
+
+# --- Testing aid: "Clear detections" / POST /api/clear. Off by default; turn on locally for testing. ---
+CONFIG_MOONSTONE_WEBUI_ALLOW_CLEAR=n
+
+# --- Spoken alarm (D-19, CONFIG_MOONSTONE_VOICE, on by default): needs
+# tools/fetch_voice.sh first. Sentences: packs/voice/announcements.yaml.
+# Level (tuned by ear): CONFIG_MOONSTONE_VOICE_PEAK 28000,
+# CONFIG_MOONSTONE_VOICE_BOOST_DB 8 (soft limiter, knee 70 %). Kconfig defaults. ---
+
+# Fallback DHCP hostname if the persona one is invalid (never "espressif")
+CONFIG_LWIP_LOCAL_HOSTNAME="android"
+
+# --- SSH login trap (wolfSSH on wolfSSL). Enables WOLFSSL_WOLFSSH and key generation. ---
+CONFIG_ESP_ENABLE_WOLFSSH=y
+# We use no RSA (host key is ECDSA); silence its main-task stack warning.
+CONFIG_ESP_WOLFSSL_NO_STACK_SIZE_BUILD_WARNING=y
+# wolfSSL 5.8.2's ESP32 crypto-hardware port predates IDF 6.1: software crypto
+# only, set by NO_ESP32_CRYPT & co. in the top-level CMakeLists (all components).
+
+# Detection ring (~24 KB) lives in PSRAM (EXT_RAM_BSS_ATTR) to spare internal RAM.
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+
+# DHCP option 60 (vendor class) from the persona, e.g. "android-dhcp-11".
+# CONFIG_LWIP_DHCP_DISABLE_VENDOR_CLASS_ID is not set
+
+# Wall clock (S4): gateway + the persona NTP host
+CONFIG_LWIP_SNTP_MAX_SERVERS=2

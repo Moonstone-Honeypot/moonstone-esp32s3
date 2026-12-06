@@ -1,0 +1,6 @@
+# Name,   Type, SubType, Offset,   Size
+# NVS stays where the single-app table had it, so stored data survives.
+nvs,      data, nvs,     0x9000,   0x6000
+phy_init, data, phy,     0xf000,   0x1000
+# 4 MB app: the voice (D-19) brings a 1.5 MB pronunciation dictionary.
+factory,  app,  factory, 0x10000,  0x400000

@@ -1,0 +1,9 @@
+# The login form posted with admin/admin. Body has no trailing CRLF (\).
+> POST /login.cgi HTTP/1.1
+> Host: 192.168.1.33
+> Content-Type: application/x-www-form-urlencoded
+> Content-Length: 29
+>
+> username=admin&password=admin\
+< HTTP/1.1 200 OK\r\n
+< <div class="err">Invalid username or password.</div>

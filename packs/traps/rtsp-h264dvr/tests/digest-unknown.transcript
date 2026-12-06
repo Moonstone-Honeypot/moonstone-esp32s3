@@ -1,0 +1,6 @@
+# Digest login with a password that is not a known default.
+> DESCRIBE rtsp://192.168.1.33:554/ RTSP/1.0
+> CSeq: 1
+> Authorization: Digest username="admin", realm="H264DVR", nonce="0000000000000000", uri="rtsp://192.168.1.33:554/", response="4a9260fb4867a46a006a08d15f9e8297"
+>
+< RTSP/1.0 401 Unauthorized\r\nCSeq: 1\r\n

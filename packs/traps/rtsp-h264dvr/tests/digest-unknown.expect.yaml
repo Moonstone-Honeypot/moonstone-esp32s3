@@ -1,0 +1,8 @@
+events:
+  - kind: login
+    trap: rtsp-h264dvr
+    login_attempts: 1
+    usernames: [admin]
+    credentials:
+      - { username: admin, class: unknown }
+passwords_stored: false

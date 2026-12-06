@@ -1,0 +1,34 @@
+#!/bin/sh
+# Moonstone pre-commit guard (local; install: cp tools/hooks/pre-commit .git/hooks/).
+# Refuses a commit that stages the Wi-Fi SSID or password from a local
+# sdkconfig, the sdkconfig itself, or files that must never be committed.
+set -eu
+fail=0
+for f in $(git diff --cached --name-only --diff-filter=ACMR); do
+    case "$f" in
+        sdkconfig|sdkconfig.old|CLAUDE.local.md|*.pcap|*.pcapng|secrets.h)
+            echo "pre-commit: $f must never be committed" >&2; fail=1 ;;
+    esac
+done
+# Extra names refused in this clone (one per line), e.g. private notes in a public repo.
+if [ -f .git/info/never-commit ]; then
+    for f in $(git diff --cached --name-only --diff-filter=ACMR); do
+        if grep -qxF "$f" .git/info/never-commit; then
+            echo "pre-commit: $f is listed in .git/info/never-commit" >&2; fail=1
+        fi
+    done
+fi
+# Wi-Fi values: from this clone's sdkconfig and any listed in .git/info/wifi-sdkconfig.
+cfgs="sdkconfig"
+[ -f .git/info/wifi-sdkconfig ] && cfgs="$cfgs $(cat .git/info/wifi-sdkconfig)"
+for cfg in $cfgs; do
+    [ -f "$cfg" ] || continue
+    for key in CONFIG_MOONSTONE_WIFI_SSID CONFIG_MOONSTONE_WIFI_PASSWORD; do
+        val=$(sed -n "s/^$key=\"\(.*\)\"$/\1/p" "$cfg")
+        [ -n "$val" ] || continue
+        if git diff --cached -U0 | grep -qF -- "$val"; then
+            echo "pre-commit: staged changes contain $key from $cfg" >&2; fail=1
+        fi
+    done
+done
+[ "$fail" -eq 0 ] || { echo "pre-commit: commit refused" >&2; exit 1; }

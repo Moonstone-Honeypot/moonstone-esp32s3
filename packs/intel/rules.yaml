@@ -1,0 +1,31 @@
+# Classification rules over evidence codes (D-24). Every rule whose `all`
+# codes are all present and whose `none` codes are all absent suggests its
+# class / os at its strength, alongside the hints from the other files. The
+# strongest suggestion wins; on a tie the earlier source wins (device APIs,
+# then UPnP, then these rules, then mDNS, names, MAC vendor, ports, banners,
+# TTL). Informational only: never affects detection, severity or alarms.
+#
+# Evidence codes: OUI MAC_VM PRIVATE_MAC TTL64 TTL128 TTL255 RTT_POWERSAVE
+# PING_NONE SYN PTR MDNS MDNS_TXT SSDP SSDP_XML NETBIOS PORTS_NONE
+# PORTS_REFUSED PORT_SIG BANNER HTTP API NAME_HINT MODEL_HINT EUI64
+# (components/detect/ident.c). At most 24 rules.
+schema: moonstone/rules/v1
+params:
+  # Ping RTT that says Wi-Fi power save (a phone or tablet asleep or idle):
+  # minimum RTT at or above this, or max - min at or above the spread.
+  rtt_powersave_min_ms: 100
+  rtt_powersave_spread_ms: 40
+rules:
+  # A phone or tablet with a private address: TTL 64, no stealth firewall,
+  # Wi-Fi power save. The SYN fingerprint or names can upgrade the OS.
+  - { all: [PRIVATE_MAC, TTL64, PORTS_REFUSED, RTT_POWERSAVE], class: phone_tablet, os: android_or_ios, strength: medium }
+  - { all: [PRIVATE_MAC, TTL64, RTT_POWERSAVE], none: [PORTS_REFUSED], class: phone_tablet, os: android_or_ios, strength: low }
+  # A known vendor that makes phones as well as other things (Samsung, ...),
+  # with nothing listening at all, every port refused, TTL 64 and Wi-Fi
+  # power save: a phone or tablet. Any service, name or banner rules it out;
+  # a vendor whose class is known (vendors.yaml) outranks this at medium.
+  - { all: [OUI, TTL64, RTT_POWERSAVE, PORTS_NONE, PORTS_REFUSED], none: [PRIVATE_MAC, MAC_VM, BANNER, HTTP, API, MDNS, SSDP, SSDP_XML, NETBIOS, PORT_SIG, NAME_HINT, MODEL_HINT], class: phone_tablet, os: android_or_ios, strength: low }
+  # A hypervisor's MAC prefix is a strong sign of a VM.
+  - { all: [MAC_VM], class: vm, strength: high }
+  # A private-address Windows laptop.
+  - { all: [PRIVATE_MAC, TTL128], class: computer, os: windows, strength: low }

@@ -1,0 +1,17 @@
+# Expected detection after replaying mirai-defaults.transcript: one session
+# from one source is ONE event (kind login), as detect_core groups it.
+events:
+  - kind: login
+    trap: telnet-busybox
+    persona: android-tvbox
+    severity: high
+    connections: 1
+    login_attempts: 3
+    usernames: [root, admin]        # distinct, in order, first ones kept
+    credentials:                    # each password classified on arrival, then wiped
+      - { username: root,  class: known_default, id: KD-0001 }
+      - { username: admin, class: known_default, id: KD-0003 }
+      - { username: root,  class: known_default, id: KD-0002 }
+passwords_stored: false             # no password bytes anywhere in the event
+closed_by: moonstone
+shell_offered: false

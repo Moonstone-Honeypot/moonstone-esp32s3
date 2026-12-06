@@ -1,0 +1,6 @@
+events:
+  - kind: scan
+    trap: adb-p281
+    severity: high
+    connections: 1
+passwords_stored: false

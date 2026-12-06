@@ -1,0 +1,5 @@
+events:
+  - kind: scan
+    trap: http-lighttpd
+    client: "??????????"
+passwords_stored: false

@@ -1,0 +1,54 @@
+menu "Moonstone alarm"
+
+    choice MOONSTONE_ALARM_OUTPUT
+        prompt "Alarm output"
+        default MOONSTONE_ALARM_SPEAKER
+        help
+            Where the alarm beep goes. "ALARM" is logged for every beep in all modes.
+
+        config MOONSTONE_ALARM_SPEAKER
+            bool "Onboard speaker (J2) via ES8311 + NS4150B"
+            help
+                Powers the audio rail (GPIO42) only for the length of a beep
+                session. That rail also powers the microphone, which is then
+                electrically powered but never recorded: the firmware creates
+                no I2S RX channel and never configures the codec->ESP data pin.
+
+        config MOONSTONE_ALARM_LOG
+            bool "Log only (no sound)"
+    endchoice
+
+    config MOONSTONE_BEEP_MS
+        int "Beep duration (ms)"
+        depends on MOONSTONE_ALARM_SPEAKER
+        range 20 2000
+        default 150
+        help
+            Length of each alarm beep. The audio rail (and so the microphone, never
+            recorded) stays powered for roughly beeps x (duration + gap)
+            plus ~190 ms of start-up and shutdown per session.
+
+    config MOONSTONE_BEEP_GAP_MS
+        int "Gap between queued beeps (ms)"
+        depends on MOONSTONE_ALARM_SPEAKER
+        range 20 2000
+        default 150
+        help
+            Silence between beeps when one more was queued while a beep played
+            (at most one waits).
+
+    config MOONSTONE_SPEAKER_TONE_HZ
+        int "Speaker tone (Hz)"
+        depends on MOONSTONE_ALARM_SPEAKER
+        range 400 4000
+        default 2000
+        help
+            Should divide 16000 evenly (e.g. 1000, 2000, 4000) for a clean tone.
+
+    config MOONSTONE_SPEAKER_AMPLITUDE
+        int "Speaker level (peak sample, 1000-32767)"
+        depends on MOONSTONE_ALARM_SPEAKER
+        range 1000 32767
+        default 16000
+
+endmenu

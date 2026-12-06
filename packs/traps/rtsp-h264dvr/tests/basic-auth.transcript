@@ -1,0 +1,6 @@
+# A bot sending Basic root:xc3511 (cm9vdDp4YzM1MTE=) to an RTSP camera.
+> DESCRIBE rtsp://192.168.1.33:554/live.sdp RTSP/1.0
+> CSeq: 1
+> Authorization: Basic cm9vdDp4YzM1MTE=
+>
+< RTSP/1.0 401 Unauthorized\r\nCSeq: 1\r\n
